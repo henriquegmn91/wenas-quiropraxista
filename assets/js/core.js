@@ -408,22 +408,27 @@
       </div>`;
   }
   async function reviewsLive(box) {
-    const { placeId, apiKey, maxAvaliacoes = 6 } = C.google;
+    const { placeId, apiKey, maxAvaliacoes = 5 } = C.google;
     /* Carregador oficial do Maps JavaScript API */
     ((g) => { var h, a, k, p = 'The Google Maps JavaScript API', c = 'google', l = 'importLibrary', qq = '__ib__', m = document, b = window; b = b[c] || (b[c] = {}); var d = b.maps || (b.maps = {}), r = new Set, e = new URLSearchParams, u = () => h || (h = new Promise(async (f, n) => { await (a = m.createElement('script')); e.set('libraries', [...r] + ''); for (k in g) e.set(k.replace(/[A-Z]/g, t => '_' + t[0].toLowerCase()), g[k]); e.set('callback', c + '.maps.' + qq); a.src = `https://maps.${c}apis.com/maps/api/js?` + e; d[qq] = f; a.onerror = () => h = n(Error(p + ' could not load.')); m.head.append(a); })); d[l] ? 0 : d[l] = (f, ...n) => r.add(f) && u().then(() => d[l](f, ...n)); })({ key: apiKey, v: 'weekly', language: 'pt-BR', region: 'BR' });
     const { Place } = await google.maps.importLibrary('places');
     const place = new Place({ id: placeId, requestedLanguage: 'pt-BR' });
     await place.fetchFields({ fields: ['displayName', 'rating', 'userRatingCount', 'reviews', 'googleMapsURI'] });
-    const list = (place.reviews || []).filter(r => r.text).slice(0, maxAvaliacoes);
+    // O Google entrega até 5 avaliações (as mais relevantes). Mostramos primeiro as de nota maior e com mais texto.
+    const list = (place.reviews || []).filter(r => r.text)
+      .sort((a, b) => (b.rating || 0) - (a.rating || 0) || b.text.length - a.text.length)
+      .slice(0, maxAvaliacoes);
     if (!list.length) throw new Error('sem avaliações');
     const head = `
       <div class="rv-summary">
         <div><span class="rv-score">${(place.rating || 0).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</span>
         <span class="rv-stars" aria-label="Nota ${place.rating} de 5">${stars(place.rating || 0)}</span></div>
         <p>${place.userRatingCount || 0} avaliações no Google</p>
-        <div class="rv-actions"><a class="btn btn-solid" href="${links.avaliar}" target="_blank" rel="noopener noreferrer">Avaliar no Google</a>
-        <a class="btn btn-line" href="${place.googleMapsURI || links.avaliacoes}" target="_blank" rel="noopener noreferrer">Ver todas ↗</a></div>
       </div>`;
+    const actions = document.createElement('div');
+    actions.className = 'rv-actions rv-after';
+    actions.innerHTML = `<a class="btn btn-solid" href="${place.googleMapsURI || links.avaliacoes}" target="_blank" rel="noopener noreferrer">Ver todas as avaliações <span aria-hidden="true">↗</span></a>
+      <a class="btn btn-line" href="${links.avaliar}" target="_blank" rel="noopener noreferrer">Avaliar no Google</a>`;
     const track = document.createElement('div');
     track.className = 'rv-track';
     list.forEach(r => {
@@ -442,7 +447,7 @@
       track.append(card);
     });
     box.innerHTML = head;
-    box.append(track);
+    box.append(track, actions);
     const note = document.createElement('p');
     note.className = 'rv-note';
     note.textContent = 'Avaliações públicas carregadas do Google.';

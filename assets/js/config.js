@@ -69,7 +69,7 @@ window.WENAS = {
   google: {
     placeId: '',
     apiKey: '',
-    maxAvaliacoes: 6
+    maxAvaliacoes: 5         // o Google entrega no máximo 5 avaliações por consulta
   },
 
   /*
