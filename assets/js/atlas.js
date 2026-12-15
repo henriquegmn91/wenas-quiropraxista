@@ -106,6 +106,13 @@
       relato.focus();
       return;
     }
+    if (d.nome.length < 2) {
+      status.textContent = 'Escreva o seu nome para continuar.';
+      const nm = q('input[name="nome"]', form);
+      nm.closest('.note-field').classList.add('is-warn');
+      nm.focus();
+      return;
+    }
     const msg = ['Olá, Wenas! Vim pelo site e quero contar o que estou sentindo.', corpo(d), d.nome ? `Nome: ${d.nome}` : ''].filter(Boolean).join('\n');
     const href = window.WENAS_WA ? window.WENAS_WA(msg) : '';
     const hasText = /[?&]text=/.test(href || '');

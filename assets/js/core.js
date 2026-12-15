@@ -255,7 +255,7 @@
           <div class="bk-chips" data-bk-faixas><p class="bk-hint">Escolha um dia para ver os períodos.</p></div>
         </fieldset>
         <div class="bk-row">
-          <label class="bk-field"><span>Seu nome <small>(opcional)</small></span><input name="nome" autocomplete="name" maxlength="60" placeholder="Como você gosta de ser chamado?"></label>
+          <label class="bk-field"><span>Seu nome</span><input name="nome" autocomplete="name" maxlength="60" required aria-required="true" placeholder="Como você gosta de ser chamado?"></label>
           ${origens.length ? `<label class="bk-field" data-bk-origem><span>Como conheceu o Wenas?</span><select name="origem" required aria-required="true"><option value="">Escolher</option>${origens.map(o => `<option>${esc(o)}</option>`).join('')}</select></label>` : ''}
         </div>
         <p class="bk-extra" data-bk-extra hidden></p>
@@ -307,10 +307,13 @@
       const nm = q('input[name="nome"]', form);
       if (e.detail?.nome && nm && !nm.value) nm.value = e.detail.nome;
     });
+    form.addEventListener('input', e => { if (e.target.name === 'nome') e.target.closest('.bk-field').classList.remove('is-warn'); });
     form.addEventListener('submit', e => {
       e.preventDefault();
       const s = sel();
       if (!s.d || !s.faixa) { sum.textContent = !s.d ? 'Escolha um dia para continuar.' : 'Escolha o período para continuar.'; sum.classList.add('is-warn'); (s.d ? fx : q('.bk-days', form)).scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+      const nmI = q('input[name="nome"]', form);
+      if (nmI && s.nome.length < 2) { sum.textContent = 'Escreva o seu nome para continuar.'; sum.classList.add('is-warn'); nmI.closest('.bk-field').classList.add('is-warn'); nmI.scrollIntoView({ block: 'center', behavior: 'smooth' }); nmI.focus({ preventScroll: true }); return; }
       const og = q('select[name="origem"]', form);
       if (og && !s.origem) { sum.textContent = 'Conte como conheceu o Wenas para continuar.'; sum.classList.add('is-warn'); og.closest('.bk-field').classList.add('is-warn'); og.scrollIntoView({ block: 'center', behavior: 'smooth' }); og.focus({ preventScroll: true }); return; }
       const msg = [
