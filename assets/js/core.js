@@ -449,13 +449,29 @@
     box.innerHTML = head;
     box.append(track, actions, note);
   }
-  // Ordem: maior nota primeiro; no empate, o texto mais completo.
-  const melhores = (lista, n) => lista.filter(r => r.texto).sort((a, b) => (b.nota || 0) - (a.nota || 0) || b.texto.length - a.texto.length).slice(0, n);
+  // Escolha: só 5 estrelas; primeiro as que descrevem bem o atendimento (texto completo), e entre elas as mais recentes.
+  const UNID = { dia: 1, semana: 7, mes: 30, ano: 365 };
+  const idadeDias = r => {
+    if (r.data) { const d = new Date(r.data); if (!isNaN(d)) return (Date.now() - d) / 864e5; }
+    const m = String(r.quando || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').match(/(\d+|um|uma)\s+(dia|semana|mes|ano)/);
+    return m ? (/\d/.test(m[1]) ? +m[1] : 1) * UNID[m[2]] : 1e6;
+  };
+  const haQuanto = data => {
+    const d = (Date.now() - new Date(data)) / 864e5;
+    if (isNaN(d)) return '';
+    const p = (n, s, pl) => `há ${n} ${n > 1 ? pl : s}`;
+    return d < 1 ? 'hoje' : d < 7 ? p(Math.floor(d), 'dia', 'dias') : d < 30 ? p(Math.floor(d / 7), 'semana', 'semanas') : d < 365 ? p(Math.floor(d / 30), 'mês', 'meses') : p(Math.floor(d / 365), 'ano', 'anos');
+  };
+  const DESCRITIVA = 80; // caracteres a partir dos quais a avaliação conta a experiência
+  const melhores = (lista, n) => {
+    const cinco = lista.filter(r => r.texto && Number(r.nota) === 5);
+    return cinco.sort((a, b) => (b.texto.length >= DESCRITIVA) - (a.texto.length >= DESCRITIVA) || idadeDias(a) - idadeDias(b) || b.texto.length - a.texto.length).slice(0, n);
+  };
 
   // Lista atualizada à mão (config.js > avaliacoes): não depende da API do Google.
   function reviewsManual(box) {
     const A = C.avaliacoes;
-    const lista = melhores(A.lista.map(r => ({ nota: r.nota, texto: (r.texto || '').trim(), nome: r.nome, quando: r.quando })), A.mostrar || 5);
+    const lista = melhores(A.lista.map(r => ({ nota: r.nota, texto: (r.texto || '').trim(), nome: r.nome, quando: r.quando || (r.data ? haQuanto(r.data) : ''), data: r.data })), A.mostrar || 5);
     if (!lista.length) return false;
     const dt = A.atualizadoEm ? new Date(A.atualizadoEm + 'T12:00:00') : null;
     reviewsRender(box, { nota: A.nota, total: A.total, lista,
@@ -470,7 +486,7 @@
     const place = new Place({ id: placeId, requestedLanguage: 'pt-BR' });
     await place.fetchFields({ fields: ['displayName', 'rating', 'userRatingCount', 'reviews', 'googleMapsURI'] });
     // O Google entrega até 5 avaliações (as mais relevantes).
-    const lista = melhores((place.reviews || []).map(r => ({ nota: r.rating, texto: r.text || '', nome: r.authorAttribution?.displayName, foto: r.authorAttribution?.photoURI, quando: r.relativePublishTimeDescription })), maxAvaliacoes);
+    const lista = melhores((place.reviews || []).map(r => ({ nota: r.rating, texto: r.text || '', nome: r.authorAttribution?.displayName, foto: r.authorAttribution?.photoURI, quando: r.relativePublishTimeDescription, data: r.publishTime })), maxAvaliacoes);
     if (!lista.length) throw new Error('sem avaliações');
     reviewsRender(box, { nota: place.rating, total: place.userRatingCount, url: place.googleMapsURI, lista, nota_rodape: 'Avaliações públicas carregadas do Google.' });
   }

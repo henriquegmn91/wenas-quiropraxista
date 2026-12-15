@@ -64,7 +64,8 @@ window.WENAS = {
     1. Abra o perfil no Google Maps e leia as avaliações.
     2. Copie as melhores para a lista abaixo: nome como aparece no Google (de preferência só o
        primeiro nome e a inicial), a nota, o texto e há quanto tempo foi publicada.
-    3. Atualize a nota geral, o total e a data. O site mostra as 5 melhores, as de nota maior primeiro.
+    3. Atualize a nota geral, o total e a data. O site escolhe sozinho: só as de 5 estrelas, primeiro as que
+       contam bem como foi o atendimento e, entre elas, as mais recentes. Pode colar quantas quiser.
     Com a lista preenchida, ela tem prioridade sobre a versão automática abaixo.
   */
   avaliacoes: {
@@ -74,6 +75,7 @@ window.WENAS = {
     mostrar: 5,
     lista: [
       // { nome: 'Ana P.', nota: 5, quando: 'há 2 semanas', texto: 'Cheguei com a lombar travada e ...' },
+      // "quando" é copiado do Google. Se souber o dia exato, use data: '2026-12-01' (fica mais preciso).
     ]
   },
 
