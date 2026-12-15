@@ -329,6 +329,53 @@
     sincroniza();
   });
 
+  /* ---------- Galeria de vídeos (Instagram sob demanda + vídeos próprios) ---------- */
+  qa('[data-videos]').forEach(box => {
+    const lista = (C.videos || []).filter(v => v && (v.instagram || v.arquivo) && (!v.paginas || v.paginas.includes(document.body.dataset.proposta)));
+    const sec = box.closest('section');
+    if (!lista.length) { if (sec) sec.hidden = true; return; }
+    const limpaUrl = u => { try { const x = new URL(u); return x.origin + x.pathname.replace(/\/?$/, '/'); } catch { return ''; } };
+    box.innerHTML = `
+      <div class="vg-row" tabindex="0" aria-label="Vídeos">${lista.map((v, i) => `
+        <article class="vg-card${v.arquivo ? ' vg-own' : ''}" data-i="${i}">
+          ${v.arquivo
+            ? `<video controls playsinline preload="none"${v.capa ? ` poster="${esc(v.capa)}"` : ''} src="${esc(v.arquivo)}"></video>`
+            : `<button type="button" class="vg-cover" data-vg-load><span class="vg-ig" aria-hidden="true"><svg class="ico"><use href="../assets/img/icons.svg#i-ig"/></svg></span><span class="vg-play" aria-hidden="true"></span><b>Assistir aqui</b><small>vídeo do Instagram</small></button>`}
+          <p class="vg-meta">${v.tipo ? `<small>${esc(v.tipo)}</small>` : ''}${v.titulo ? `<span>${esc(v.titulo)}</span>` : ''}</p>
+        </article>`).join('')}${links.instagram ? `
+        <a class="vg-card vg-more" href="${esc(links.instagram)}" target="_blank" rel="noopener"><span class="vg-more-in"><svg class="ico" aria-hidden="true"><use href="../assets/img/icons.svg#i-ig"/></svg><b>Mais vídeos no Instagram</b><small>${esc(C.redes?.instagramUser || 'Instagram')}</small><span class="vg-more-go" aria-hidden="true">↗</span></span></a>` : ''}
+      </div>
+      <div class="vg-foot">
+        ${lista.length + (links.instagram ? 1 : 0) > 2 ? `<div class="vg-nav"><button type="button" class="vg-btn" data-vg-dir="-1" aria-label="Vídeos anteriores">←</button><button type="button" class="vg-btn" data-vg-dir="1" aria-label="Próximos vídeos">→</button></div>` : ''}
+        ${lista.some(v => v.instagram) ? '<p class="vg-note">Os vídeos do Instagram só carregam quando você toca para assistir.</p>' : ''}
+      </div>`;
+    const row = q('.vg-row', box);
+    qa('[data-vg-dir]', box).forEach(b => b.addEventListener('click', () => {
+      const card = q('.vg-card', row);
+      row.scrollBy({ left: Number(b.dataset.vgDir) * ((card?.offsetWidth || 320) + 16), behavior: 'smooth' });
+    }));
+    // Um toque libera todos os vídeos do Instagram da galeria (o script do Instagram só entra depois disso).
+    let liberado = false;
+    const liberar = foco => {
+      if (liberado) return; liberado = true;
+      qa('.vg-card:not(.vg-own)', row).forEach(card => {
+        const v = lista[card.dataset.i], url = limpaUrl(v.instagram);
+        const bq = document.createElement('blockquote');
+        bq.className = 'instagram-media';
+        bq.setAttribute('data-instgrm-permalink', url + '?utm_source=ig_embed&utm_campaign=loading');
+        bq.setAttribute('data-instgrm-version', '14');
+        bq.innerHTML = `<a href="${esc(url)}" target="_blank" rel="noopener">Ver este vídeo no Instagram</a>`;
+        q('.vg-cover', card).replaceWith(bq);
+        card.classList.add('vg-live');
+      });
+      const run = () => window.instgrm?.Embeds?.process();
+      if (window.instgrm) run();
+      else { const s = document.createElement('script'); s.src = 'https://www.instagram.com/embed.js'; s.async = true; s.onload = run; document.body.append(s); }
+      foco?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    };
+    row.addEventListener('click', e => { const b = e.target.closest('[data-vg-load]'); if (b) liberar(b.closest('.vg-card')); });
+  });
+
   /* ---------- Mapa sob demanda (privacidade e velocidade) ---------- */
   qa('[data-map]').forEach(box => {
     const btn = q('button', box);

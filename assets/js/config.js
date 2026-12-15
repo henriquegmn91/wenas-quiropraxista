@@ -94,6 +94,19 @@ window.WENAS = {
     feriados: ['2026-12-24', '2026-12-25', '2026-12-31', '2027-01-01', '2027-01-04']
   },
 
+  /* Galeria de vídeos (seção "Veja o Wenas em ação").
+    - Vídeo do Instagram: cole o link do post ou do Reel, como está no navegador.
+      Ex.: { instagram: 'https://www.instagram.com/reel/ABC123xyz/', titulo: 'Dica: pescoço travado', tipo: 'Dica' }
+      O vídeo aparece com o player oficial do Instagram e só carrega quando a pessoa toca para assistir.
+    - Vídeo guardado no próprio site (para depoimentos gravados com autorização do paciente):
+      { arquivo: '../assets/video/depoimento-ana.mp4', capa: '../assets/img/depoimento-ana.webp', titulo: '...', tipo: 'Depoimento' }
+    Para mostrar um vídeo só em algumas propostas: paginas: ['essencia', 'atlas'].
+    Sem nenhum vídeo na lista, a seção fica escondida. */
+  videos: [
+    // Coloque aqui os links dos Reels do @wenas_quiropraxista (dicas, bastidores e depoimentos autorizados).
+    { arquivo: '../assets/video/tour-clinica.mp4', capa: '../assets/video/tour-poster.webp', titulo: 'Conheça o consultório', tipo: 'Bastidores', paginas: ['essencia', 'atlas'] }
+  ],
+
   // Guia de escolha: WhatsApp de quem recebe a escolha do cliente (só dígitos, com 55 e DDD).
   // Vazio: o guia oferece copiar e compartilhar a escolha.
   agencia: {
