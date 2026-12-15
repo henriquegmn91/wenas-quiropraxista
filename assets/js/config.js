@@ -13,11 +13,11 @@ window.WENAS = {
 
   contato: {
     // Link de WhatsApp Business atual (não aceita mensagem pronta).
-    whatsappLink: 'https://wa.me/message/7PMKEKLNFT2NI1',
+    whatsappLink: 'https://wa.me/5569984691098',
     // Se preencher só os dígitos (ex.: '5569999999999'), os botões passam a abrir com mensagem pronta.
-    whatsappNumero: '',
+    whatsappNumero: '5569984691098',   // (69) 98469-1098
     email: 'andradewenas@gmail.com',
-    telefone: ''
+    telefone: '5569984691098'
   },
 
   endereco: {
