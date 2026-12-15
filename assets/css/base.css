@@ -216,3 +216,46 @@ dialog::backdrop{background:rgba(20,18,15,.6);backdrop-filter:blur(6px)}
   .reveal.watching,.stagger.watching>*{opacity:1;transform:none}
 }
 @media print{.top,.wa-float,.preview-ribbon,.progress{display:none}}
+
+/* ---------- Agendamento (compartilhado) ---------- */
+.bk-section{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(32px,6vw,96px);align-items:start}
+.bk-section .section-head{margin:0;position:sticky;top:calc(var(--head) + 24px)}
+.bk-points{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:12px}
+.bk-points li{display:flex;gap:12px;align-items:center;font-size:15px;color:var(--muted)}
+.bk-points li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none;box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 16%,transparent)}
+.bk,.bk-embed{display:grid;gap:22px;padding:clamp(22px,3.2vw,40px);border-radius:26px;background:var(--surface);border:1px solid var(--line);box-shadow:0 40px 80px -60px rgba(0,0,0,.55)}
+.bk-group{border:0;margin:0;padding:0;display:grid;gap:12px;min-width:0;transition:opacity .3s}
+.bk-group[disabled]{opacity:.55}
+.bk-group legend{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;padding:0}
+.bk-group legend i{font-style:normal;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:12px;letter-spacing:0}
+.bk-chips{display:flex;flex-wrap:wrap;gap:8px}
+.bk-chip,.bk-day{position:relative;cursor:pointer}
+.bk-chip input,.bk-day input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.bk-chip span{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid var(--line);font-size:14.5px;font-weight:600;transition:background .25s,border-color .25s,color .25s,transform .25s var(--ease)}
+.bk-chip:hover span{border-color:var(--accent)}
+.bk-chip input:checked+span,.bk-day input:checked+span{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.bk-chip input:focus-visible+span,.bk-day input:focus-visible+span{outline:2px solid var(--accent);outline-offset:3px}
+.bk-days{display:grid;grid-auto-flow:column;grid-auto-columns:76px;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;scrollbar-width:thin;-webkit-mask:linear-gradient(90deg,#000 88%,transparent);mask:linear-gradient(90deg,#000 88%,transparent)}
+.bk-day{scroll-snap-align:start}
+.bk-day span{display:grid;justify-items:center;gap:2px;padding:12px 6px;border-radius:16px;border:1px solid var(--line);transition:background .25s,border-color .25s,color .25s,transform .3s var(--ease)}
+.bk-day span b{font:500 30px/1 var(--serif)}
+.bk-day span small{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+.bk-day:hover span{border-color:var(--accent);transform:translateY(-2px)}
+.bk-hint{margin:0;font-size:14px;color:var(--muted)}
+.bk-field{display:grid;gap:8px;font-size:13px;font-weight:600}
+.bk-field small{font-weight:400;color:var(--muted)}
+.bk-field input{font:inherit;font-size:16px;font-weight:400;padding:13px 16px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--fg)}
+.bk-field input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.bk-foot{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;justify-content:space-between;padding-top:18px;border-top:1px solid var(--line)}
+.bk-summary{margin:0;font-size:15px;font-weight:600;flex:1 1 220px}
+.bk-summary.is-warn{color:#B4532A}
+.bk-fine{margin:0}
+.bk-embed-head{display:flex;gap:14px;align-items:center}
+.bk-embed-head b{display:block;font:500 24px/1.1 var(--serif)}
+.bk-embed-head small{color:var(--muted);font-size:14px}
+.bk-live{width:12px;height:12px;border-radius:50%;background:#3E9B5B;box-shadow:0 0 0 6px rgba(62,155,91,.18);flex:none}
+.bk-frame{display:grid;place-items:center;min-height:320px;border-radius:18px;border:1px dashed var(--line);background:color-mix(in srgb,var(--accent) 5%,transparent);overflow:hidden}
+.bk-frame iframe{width:100%;height:720px;border:0;background:#fff}
+.bk-alt{display:flex;flex-wrap:wrap;gap:10px 24px;margin:0}
+@media (max-width:980px){.bk-section{grid-template-columns:1fr}.bk-section .section-head{position:static}}
+@media (max-width:560px){.bk-foot .btn{width:100%;justify-content:center}.bk-days{grid-auto-columns:68px}}

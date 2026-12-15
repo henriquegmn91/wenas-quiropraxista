@@ -39,7 +39,7 @@
     <a href="#tour">O consultório</a><a href="#visita">Sua visita</a><a href="#cuidados">Cuidados</a><a href="#avaliacoes">Avaliações</a><a href="#chegar">Como chegar</a>
   </nav>
   <div class="head-actions">
-    <a class="btn btn-solid btn-top" data-link="whatsapp" data-msg="Olá, Wenas! Vim pelo site e gostaria de agendar uma avaliação.">Agendar visita</a>
+    <a class="btn btn-solid btn-top" href="#agendar">Agendar visita</a>
     <button class="menu-btn" aria-expanded="false" aria-controls="navigation" aria-label="Abrir menu"><span></span><span></span></button>
   </div>
 </header>
@@ -106,7 +106,7 @@
     </div>
     <div class="c-visit-grid">
       <ol class="c-steps stagger">
-        <li><span>1</span><div><h3>Agende pelo WhatsApp</h3><p>Conte rapidamente o que sente e escolha o melhor horário.</p></div></li>
+        <li><span>1</span><div><h3>Reserve um horário</h3><p>Escolha o dia <a class="textlink" href="#agendar">aqui no site</a> ou chame no WhatsApp. A equipe confirma.</p></div></li>
         <li><span>2</span><div><h3>Chegue com calma</h3><p>Chegue alguns minutos antes. O consultório fica na sala 9.</p></div></li>
         <li><span>3</span><div><h3>Avaliação</h3><p>Conversa sobre sua rotina, observação dos movimentos e leitura dos exames.</p></div></li>
         <li><span>4</span><div><h3>Próximos passos</h3><p>Vocês combinam juntos os atendimentos e a frequência das sessões.</p></div></li>
@@ -127,6 +127,21 @@
         <div class="c-actions"><a class="btn btn-line" data-link="rota"><svg class="ico"><use href="../assets/img/icons.svg#i-pin"/></svg>Abrir rota</a><button class="btn btn-line" type="button" data-vcard><svg class="ico"><use href="../assets/img/icons.svg#i-card"/></svg>Salvar contato</button></div>
       </div>
     </div>
+  </section>
+
+  <!-- AGENDAR -->
+  <section class="section bk-section" id="agendar" aria-labelledby="bk-t">
+    <div class="section-head">
+      <p class="eyebrow rule reveal">Agende sua visita</p>
+      <h2 class="reveal" id="bk-t">Reserve um <em>horário.</em></h2>
+      <p class="body-copy reveal">Escolha o dia e a faixa de horário que funcionam para você. O pedido chega pronto e a equipe confirma o horário da sua visita.</p>
+      <ul class="bk-points stagger">
+        <li>Atendimento individual, com hora marcada</li>
+        <li>A equipe confirma o horário exato com você</li>
+        <li>Segunda a sexta, no Espaço Terapêutico Saúde</li>
+      </ul>
+    </div>
+    <div class="reveal" data-booking></div>
   </section>
 
   <!-- CUIDADOS -->
@@ -199,7 +214,7 @@
 </main>
 
 <nav class="c-dock" aria-label="Ações rápidas">
-  <a data-link="whatsapp" data-msg="Olá, Wenas! Vim pelo site e gostaria de agendar uma visita."><svg><use href="../assets/img/icons.svg#i-wa"/></svg>Agendar</a>
+  <a href="#agendar"><svg><use href="../assets/img/icons.svg#i-clock"/></svg>Agendar</a>
   <a data-link="rota"><svg><use href="../assets/img/icons.svg#i-pin"/></svg>Rota</a>
   <a data-link="instagram"><svg><use href="../assets/img/icons.svg#i-ig"/></svg>Instagram</a>
   <button type="button" data-share><svg><use href="../assets/img/icons.svg#i-share"/></svg>Enviar</button>

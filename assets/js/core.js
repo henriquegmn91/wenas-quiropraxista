@@ -183,6 +183,107 @@
     });
   });
 
+  /* ---------- Agendamento: agenda online (ZenFisio/Google) ou pedido de horário pelo WhatsApp ---------- */
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  // Cópia síncrona: mantém o clique válido para abrir o WhatsApp logo em seguida.
+  function copiar(txt) {
+    const t = document.createElement('textarea'); t.value = txt; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;opacity:0';
+    document.body.append(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch {} t.remove();
+    if (!ok && navigator.clipboard) { navigator.clipboard.writeText(txt).catch(() => {}); ok = true; }
+    return ok;
+  }
+  function diasDeAtendimento() {
+    const A = C.agendamento || {};
+    const p = new Intl.DateTimeFormat('en-CA', { timeZone: C.horario?.fuso || 'America/Porto_Velho', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).split('-').map(Number);
+    const { hora } = agoraLocal();
+    const out = [];
+    for (let i = 0; out.length < (A.diasExibidos || 12) && i < 60; i++) {
+      const dt = new Date(Date.UTC(p[0], p[1] - 1, p[2] + i));
+      let faixas = C.horario?.dias?.[dt.getUTCDay()] || [];
+      if (i === 0) faixas = faixas.filter(([, f]) => f - hora >= (A.antecedenciaHoras ?? 2));
+      if (faixas.length && !(A.feriados || []).includes(dt.toISOString().slice(0, 10))) out.push({ dt, faixas, hoje: i === 0, amanha: i === 1 });
+    }
+    return out;
+  }
+  const fmtDia = new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC', weekday: 'short' });
+  const fmtMes = new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC', month: 'short' });
+  const fmtLongo = new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC', weekday: 'long', day: '2-digit', month: '2-digit' });
+  const limpa = s => s.replace('.', '');
+
+  qa('[data-booking]').forEach(box => {
+    const A = C.agendamento || {};
+    const icon = id => `<svg class="ico" aria-hidden="true"><use href="../assets/img/icons.svg#${id}"/></svg>`;
+
+    if (A.url) {
+      box.classList.add('bk-has-embed');
+      box.innerHTML = `
+        <div class="bk-embed">
+          <div class="bk-embed-head"><span class="bk-live" aria-hidden="true"></span><div><b>Horários disponíveis</b><small>Agenda online${A.origem ? ' · ' + esc(A.origem) : ''}. A equipe confirma o seu pedido.</small></div></div>
+          <div class="bk-frame"><button type="button" class="btn btn-solid" data-bk-load>${icon('i-clock')}Ver horários disponíveis</button></div>
+          <p class="bk-alt"><a class="textlink" href="${esc(A.url)}" target="_blank" rel="noopener">Abrir a agenda em outra aba ↗</a><a class="textlink" data-bk-wa>Prefiro pelo WhatsApp</a></p>
+        </div>`;
+      q('[data-bk-load]', box).addEventListener('click', e => {
+        const f = document.createElement('iframe');
+        f.src = A.url; f.title = 'Agenda online de Wenas Quiropraxista'; f.loading = 'lazy';
+        f.setAttribute('allow', 'clipboard-write');
+        e.currentTarget.replaceWith(f);
+      });
+      const wa = q('[data-bk-wa]', box); wa.href = waHref('Olá, Wenas! Vim pelo site e gostaria de agendar uma avaliação.'); wa.target = '_blank'; wa.rel = 'noopener';
+      return;
+    }
+
+    const dias = diasDeAtendimento();
+    const tipos = A.tipos?.length ? A.tipos : ['Primeira avaliação'];
+    box.innerHTML = `
+      <form class="bk" novalidate>
+        <fieldset class="bk-group"><legend><i>1</i>Tipo de visita</legend>
+          <div class="bk-chips">${tipos.map((t, i) => `<label class="bk-chip"><input type="radio" name="tipo" value="${esc(t)}"${i ? '' : ' checked'}><span>${esc(t)}</span></label>`).join('')}</div>
+        </fieldset>
+        <fieldset class="bk-group"><legend><i>2</i>Dia de preferência</legend>
+          <div class="bk-days">${dias.map((d, i) => `<label class="bk-day"><input type="radio" name="dia" value="${i}"><span><small>${d.hoje ? 'hoje' : d.amanha ? 'amanhã' : limpa(fmtDia.format(d.dt))}</small><b>${d.dt.getUTCDate()}</b><small>${limpa(fmtMes.format(d.dt))}</small></span></label>`).join('')}</div>
+        </fieldset>
+        <fieldset class="bk-group" disabled><legend><i>3</i>Faixa de horário</legend>
+          <div class="bk-chips" data-bk-faixas><p class="bk-hint">Escolha um dia para ver as faixas.</p></div>
+        </fieldset>
+        <label class="bk-field"><span>Seu nome <small>(opcional)</small></span><input name="nome" autocomplete="name" maxlength="60" placeholder="Como podemos te chamar?"></label>
+        <div class="bk-foot">
+          <p class="bk-summary" role="status" aria-live="polite">Escolha o dia e a faixa de horário.</p>
+          <button class="btn btn-solid" type="submit">${icon('i-wa')}Solicitar horário</button>
+        </div>
+        <p class="fine bk-fine">O horário exato é confirmado pela equipe no WhatsApp. Não precisa contar detalhes de saúde por aqui: isso fica para a avaliação.</p>
+      </form>`;
+    const form = q('form', box), fx = q('[data-bk-faixas]', box), sum = q('.bk-summary', box);
+    const sel = () => {
+      const f = new FormData(form), d = dias[f.get('dia')];
+      return { tipo: f.get('tipo'), d, faixa: f.get('faixa'), nome: (f.get('nome') || '').trim() };
+    };
+    const resumo = () => {
+      const s = sel();
+      sum.classList.remove('is-warn');
+      sum.textContent = s.d && s.faixa ? `${s.tipo} · ${fmtLongo.format(s.d.dt)} · ${s.faixa}` : s.d ? 'Agora escolha a faixa de horário.' : 'Escolha o dia e a faixa de horário.';
+    };
+    form.addEventListener('change', e => {
+      if (e.target.name === 'dia') {
+        const d = dias[e.target.value];
+        fx.closest('fieldset').disabled = false;
+        fx.innerHTML = d.faixas.map(([a, b], i) => `<label class="bk-chip"><input type="radio" name="faixa" value="${hh(a)} às ${hh(b)}"${d.faixas.length === 1 && !i ? ' checked' : ''}><span>${a < 12 ? (b > 13 ? 'Manhã e início da tarde' : 'Manhã') : a < 18 ? 'Tarde' : 'Noite'} · ${hh(a)} às ${hh(b)}</span></label>`).join('');
+      }
+      resumo();
+    });
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const s = sel();
+      if (!s.d || !s.faixa) { sum.textContent = !s.d ? 'Escolha um dia para continuar.' : 'Escolha a faixa de horário para continuar.'; sum.classList.add('is-warn'); return; }
+      const msg = [`Olá, Wenas! Vim pelo site e gostaria de agendar: ${s.tipo}.`, `Dia de preferência: ${fmtLongo.format(s.d.dt)}`, `Faixa de horário: ${s.faixa}`, s.nome ? `Nome: ${s.nome}` : ''].filter(Boolean).join('\n');
+      const href = waHref(msg);
+      if (!/[?&]text=/.test(href)) {
+        const ok = copiar(msg);
+        sum.textContent = ok ? 'Pedido copiado. No WhatsApp, é só colar e enviar.' : 'Abrindo o WhatsApp. Conte o dia e a faixa escolhidos.';
+      } else sum.textContent = 'Abrindo o WhatsApp com o seu pedido…';
+      window.open(href, '_blank', 'noopener');
+    });
+  });
+
   /* ---------- Mapa sob demanda (privacidade e velocidade) ---------- */
   qa('[data-map]').forEach(box => {
     const btn = q('button', box);

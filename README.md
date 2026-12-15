@@ -29,6 +29,16 @@ Todos os contatos, redes, horários, números e a integração com o Google fica
 
 Sem chave e Place ID, o site mostra os botões "Ver avaliações" e "Avaliar no Google". Nenhuma avaliação é inventada.
 
+## Agendamento online (seção "Agende sua avaliação")
+
+As três propostas têm a seção `#agendar`, e o botão do topo leva até ela. O comportamento depende de `agendamento` no `config.js`:
+
+1. **Sem agenda online (padrão):** a pessoa escolhe tipo de visita, dia e faixa de horário (só dias de atendimento, sem feriados) e o pedido vai pronto para o WhatsApp. Com `contato.whatsappNumero` preenchido, a mensagem já abre escrita; sem ele, o texto é copiado para colar.
+2. **ZenFisio (recomendado se o cliente já usa):** exige o módulo ZenFisio Marketing (ou BuscaFisio PRO). Em ZenFisio › Marketing › BuscaFisio › Agendamentos online: ative, escolha quem recebe as notificações, configure os horários e copie o código de "Incorporar". Cole em `agendamento.url` o endereço que está em `src="..."` e use `origem: 'ZenFisio'`. Cada pedido aparece listrado na agenda do ZenFisio para confirmar ou recusar, e o paciente recebe e-mail.
+3. **Google Agenda (sem custo extra):** crie um "agendamento de horários" na conta Google que está vinculada ao ZenFisio, marcando para checar a disponibilidade da agenda. Assim, horários já ocupados no ZenFisio não aparecem. Cole o link em `agendamento.url` e use `origem: 'Google Agenda'`.
+
+O mesmo link de agenda vai no Perfil da Empresa no Google (link de agendamento) e no Instagram (botão de ação ou link da bio).
+
 ## Domínio próprio (ex.: wenasquiropraxista.com.br)
 
 1. Registre o domínio no Registro.br.

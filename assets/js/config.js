@@ -72,6 +72,24 @@ window.WENAS = {
     maxAvaliacoes: 6
   },
 
+  /*
+    Agendamento online.
+    - Vazio: o site mostra o pedido de horário (tipo, dia e faixa), que vai pronto para o WhatsApp.
+    - Com a agenda online do ZenFisio (módulo ZenFisio Marketing / BuscaFisio): cole em "url" o endereço
+      que aparece em src="..." no código de "Incorporar" (ZenFisio › Marketing › BuscaFisio ›
+      Agendamentos online › Configurações). O pedido cai direto na agenda do ZenFisio para confirmar.
+    - Com o agendamento de horários do Google Agenda: cole o link da página de agendamento.
+  */
+  agendamento: {
+    url: '',
+    origem: '',            // 'ZenFisio' ou 'Google Agenda' (aparece no texto)
+    tipos: ['Primeira avaliação', 'Retorno', 'Pilates'],
+    diasExibidos: 12,      // quantos dias de atendimento aparecem para escolha
+    antecedenciaHoras: 2,  // não oferece hoje se faltar menos que isso para fechar
+    // Dias sem atendimento (feriados, recesso), no formato AAAA-MM-DD. Confirmar com o cliente.
+    feriados: ['2026-12-24', '2026-12-25', '2026-12-31', '2027-01-01', '2027-01-04']
+  },
+
   // Guia de escolha: WhatsApp de quem recebe a escolha do cliente (só dígitos, com 55 e DDD).
   // Vazio: o guia oferece copiar e compartilhar a escolha.
   agencia: {
