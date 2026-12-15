@@ -327,3 +327,6 @@ dialog::backdrop{background:rgba(20,18,15,.6);backdrop-filter:blur(6px)}
 .vg-more-go{margin-top:8px;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:18px;transition:transform .4s}
 .vg-more:hover .vg-more-go{transform:translate(3px,-3px)}
 .vg-card.vg-more{align-content:center;justify-content:center}
+
+/* Responsável técnica (Pilates) */
+.resp{margin:10px 0 0;font-size:12.5px;font-weight:600;letter-spacing:.01em;color:var(--muted)}
