@@ -1,0 +1,355 @@
+/* Wenas Quiropraxista · comportamentos compartilhados pelas três propostas */
+(() => {
+  'use strict';
+  const C = window.WENAS || {};
+  const q = (s, r = document) => r.querySelector(s);
+  const qa = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const enc = encodeURIComponent;
+
+  /* ---------- Links da marca ---------- */
+  const busca = enc(`${C.nome} ${C.endereco?.cidade || ''}`.trim());
+  const links = {
+    whatsapp: C.contato?.whatsappNumero ? `https://wa.me/${C.contato.whatsappNumero}` : C.contato?.whatsappLink,
+    instagram: C.redes?.instagram,
+    facebook: C.redes?.facebook,
+    tiktok: C.redes?.tiktok,
+    youtube: C.redes?.youtube,
+    email: C.contato?.email ? `mailto:${C.contato.email}` : '',
+    telefone: C.contato?.telefone ? `tel:+${C.contato.telefone}` : '',
+    maps: C.endereco?.mapsLink || `https://www.google.com/maps/search/?api=1&query=${busca}`,
+    rota: `https://www.google.com/maps/dir/?api=1&destination=${enc(C.endereco?.busca || '')}`,
+    avaliacoes: C.google?.placeId
+      ? `https://search.google.com/local/reviews?placeid=${C.google.placeId}`
+      : (C.endereco?.mapsLink || `https://www.google.com/maps/search/?api=1&query=${busca}`),
+    avaliar: C.google?.placeId
+      ? `https://search.google.com/local/writereview?placeid=${C.google.placeId}`
+      : (C.endereco?.mapsLink || `https://www.google.com/maps/search/?api=1&query=${busca}`)
+  };
+  window.WENAS_LINKS = links;
+
+  function waHref(msg) {
+    if (C.contato?.whatsappNumero && msg) return `https://wa.me/${C.contato.whatsappNumero}?text=${enc(msg)}`;
+    return links.whatsapp;
+  }
+  window.WENAS_WA = waHref;
+
+  qa('[data-link]').forEach(el => {
+    const key = el.dataset.link;
+    const href = key === 'whatsapp' ? waHref(el.dataset.msg) : links[key];
+    if (!href) { el.closest('[data-optional]')?.remove(); if (el.isConnected) el.remove(); return; }
+    el.href = href;
+    if (!/^(mailto|tel):/.test(href)) { el.target = '_blank'; el.rel = 'noopener noreferrer'; }
+  });
+
+  qa('[data-text]').forEach(el => {
+    const map = {
+      endereco: `${C.endereco.rua} · ${C.endereco.cidade}, ${C.endereco.uf}`,
+      local: C.endereco.local,
+      horario: C.horario.texto,
+      instagram: C.redes.instagramUser,
+      email: C.contato.email,
+      profissional: C.profissional,
+      ano: String(new Date().getFullYear())
+    };
+    if (map[el.dataset.text]) el.textContent = map[el.dataset.text];
+  });
+
+  /* ---------- Menu e cabeçalho ---------- */
+  const menuBtn = q('.menu-btn');
+  const nav = q('#navigation');
+  function setMenu(open) {
+    if (!menuBtn || !nav) return;
+    nav.classList.toggle('open', open);
+    document.body.classList.toggle('menu-open', open);
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+  }
+  menuBtn?.addEventListener('click', () => setMenu(menuBtn.getAttribute('aria-expanded') !== 'true'));
+  qa('#navigation a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && menuBtn?.getAttribute('aria-expanded') === 'true') { setMenu(false); menuBtn.focus(); }
+  });
+
+  const top = q('.top');
+  const bar = q('.progress');
+  let last = 0, ticking = false;
+  function onScroll() {
+    const y = scrollY;
+    top?.classList.toggle('scrolled', y > 24);
+    if (top && !document.body.classList.contains('menu-open')) top.classList.toggle('hide', y > last && y > 420);
+    last = y;
+    if (bar) {
+      const h = document.documentElement.scrollHeight - innerHeight;
+      bar.style.transform = `scaleX(${h > 0 ? y / h : 0})`;
+    }
+    ticking = false;
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  onScroll();
+
+  // Link ativo do menu conforme a seção visível
+  const sections = qa('#navigation a[href^="#"]').map(a => [a, q(a.getAttribute('href'))]).filter(([, s]) => s);
+  if ('IntersectionObserver' in window && sections.length) {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (en.isIntersecting) sections.forEach(([a, s]) => a.classList.toggle('active', s === en.target));
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    sections.forEach(([, s]) => io.observe(s));
+  }
+
+  /* ---------- Revelação ao rolar ---------- */
+  const reveals = qa('.reveal, .stagger');
+  if ('IntersectionObserver' in window && !reduce.matches) {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('shown'); io.unobserve(en.target); } });
+    }, { threshold: 0.14, rootMargin: '0px 0px -6% 0px' });
+    reveals.forEach(el => { el.classList.add('watching'); io.observe(el); });
+  }
+
+  /* ---------- Contadores ---------- */
+  function fmt(n) { return Math.round(n).toLocaleString('pt-BR'); }
+  // Números da marca gerados a partir da configuração (antes dos contadores, para animarem)
+  qa('[data-numbers]').forEach(box => {
+    const tpl = q('template', box);
+    (C.numeros || []).forEach(n => {
+      const node = tpl.content.cloneNode(true);
+      const v = q('[data-n-valor]', node);
+      v.dataset.count = n.valor; v.dataset.prefix = n.prefixo || ''; v.dataset.suffix = n.sufixo || '';
+      v.textContent = (n.prefixo || '') + fmt(n.valor) + (n.sufixo || '');
+      q('[data-n-rotulo]', node).textContent = n.rotulo;
+      box.append(node);
+    });
+  });
+  qa('[data-count]').forEach(el => {
+    const to = Number(el.dataset.count);
+    const pre = el.dataset.prefix || '', suf = el.dataset.suffix || '';
+    const set = v => { el.textContent = pre + fmt(v) + suf; };
+    if (reduce.matches || !('IntersectionObserver' in window)) { set(to); return; }
+    set(0);
+    const io = new IntersectionObserver(([en]) => {
+      if (!en.isIntersecting) return;
+      io.disconnect();
+      const t0 = performance.now(), dur = 1600;
+      const step = t => {
+        const p = Math.min(1, (t - t0) / dur);
+        set(to * (1 - Math.pow(1 - p, 4)));
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }, { threshold: 0.3 });
+    io.observe(el);
+  });
+
+  /* ---------- Horário ao vivo (fuso de Rondônia) ---------- */
+  function agoraLocal() {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: C.horario?.fuso || 'America/Porto_Velho', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23'
+    }).formatToParts(new Date());
+    const get = t => parts.find(p => p.type === t)?.value;
+    const dias = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+    return { dia: dias[get('weekday')], hora: Number(get('hour')) + Number(get('minute')) / 60 };
+  }
+  const hh = h => { const H = Math.floor(h), M = Math.round((h - H) * 60); return M ? `${H}h${String(M).padStart(2, '0')}` : `${H}h`; };
+  const nomes = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+  function statusHorario() {
+    const { dia, hora } = agoraLocal();
+    const hoje = C.horario?.dias?.[dia] || [];
+    const atual = hoje.find(([a, f]) => hora >= a && hora < f);
+    if (atual) return { aberto: true, texto: `Aberto agora · até ${hh(atual[1])}` };
+    const proximoHoje = hoje.find(([a]) => hora < a);
+    if (proximoHoje) return { aberto: false, texto: `Fechado agora · abre às ${hh(proximoHoje[0])}` };
+    for (let i = 1; i <= 7; i++) {
+      const d = (dia + i) % 7, f = C.horario?.dias?.[d];
+      if (f && f.length) return { aberto: false, texto: `Fechado agora · abre ${i === 1 ? 'amanhã' : nomes[d]} às ${hh(f[0][0])}` };
+    }
+    return { aberto: false, texto: 'Atendimento com hora marcada' };
+  }
+  function pintaHorario() {
+    const s = statusHorario();
+    qa('[data-hours-status]').forEach(el => { el.textContent = s.texto; el.classList.toggle('is-open', s.aberto); el.classList.toggle('is-closed', !s.aberto); });
+  }
+  pintaHorario(); setInterval(pintaHorario, 60000);
+
+  qa('[data-hours-table]').forEach(tb => {
+    const { dia } = agoraLocal();
+    [1, 2, 3, 4, 5, 6, 0].forEach(d => {
+      const tr = document.createElement('tr');
+      const f = C.horario?.dias?.[d];
+      tr.innerHTML = `<th scope="row">${nomes[d][0].toUpperCase() + nomes[d].slice(1)}</th><td>${f && f.length ? f.map(([a, b]) => `${hh(a)} – ${hh(b)}`).join(' · ') : 'Fechado'}</td>`;
+      if (d === dia) tr.classList.add('today');
+      tb.append(tr);
+    });
+  });
+
+  /* ---------- Mapa sob demanda (privacidade e velocidade) ---------- */
+  qa('[data-map]').forEach(box => {
+    const btn = q('button', box);
+    btn?.addEventListener('click', () => {
+      const f = document.createElement('iframe');
+      f.title = `Mapa: ${C.endereco.local}, ${C.endereco.rua}, ${C.endereco.cidade}`;
+      f.loading = 'lazy';
+      f.referrerPolicy = 'no-referrer-when-downgrade';
+      f.src = `https://www.google.com/maps?q=${enc(C.endereco.busca)}&z=16&output=embed`;
+      box.replaceChildren(f);
+      box.classList.add('loaded');
+    }, { once: true });
+  });
+
+  /* ---------- Avaliações do Google ---------- */
+  const stars = n => '★★★★★'.slice(0, Math.round(n)) + '☆☆☆☆☆'.slice(0, 5 - Math.round(n));
+  function reviewsFallback(box) {
+    box.classList.add('fallback');
+    box.innerHTML = `
+      <div class="rv-cta">
+        <div class="rv-g" aria-hidden="true"><svg viewBox="0 0 48 48" width="40" height="40"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg></div>
+        <div>
+          <p class="rv-title">Avaliações no Google</p>
+          <p class="rv-sub">Leia o que os pacientes contam sobre o atendimento e deixe a sua opinião depois da consulta.</p>
+        </div>
+        <div class="rv-actions">
+          <a class="btn btn-solid" href="${links.avaliacoes}" target="_blank" rel="noopener noreferrer">Ver avaliações <span aria-hidden="true">↗</span></a>
+          <a class="btn btn-line" href="${links.avaliar}" target="_blank" rel="noopener noreferrer">Avaliar no Google</a>
+        </div>
+      </div>`;
+  }
+  async function reviewsLive(box) {
+    const { placeId, apiKey, maxAvaliacoes = 6 } = C.google;
+    /* Carregador oficial do Maps JavaScript API */
+    ((g) => { var h, a, k, p = 'The Google Maps JavaScript API', c = 'google', l = 'importLibrary', qq = '__ib__', m = document, b = window; b = b[c] || (b[c] = {}); var d = b.maps || (b.maps = {}), r = new Set, e = new URLSearchParams, u = () => h || (h = new Promise(async (f, n) => { await (a = m.createElement('script')); e.set('libraries', [...r] + ''); for (k in g) e.set(k.replace(/[A-Z]/g, t => '_' + t[0].toLowerCase()), g[k]); e.set('callback', c + '.maps.' + qq); a.src = `https://maps.${c}apis.com/maps/api/js?` + e; d[qq] = f; a.onerror = () => h = n(Error(p + ' could not load.')); m.head.append(a); })); d[l] ? 0 : d[l] = (f, ...n) => r.add(f) && u().then(() => d[l](f, ...n)); })({ key: apiKey, v: 'weekly', language: 'pt-BR', region: 'BR' });
+    const { Place } = await google.maps.importLibrary('places');
+    const place = new Place({ id: placeId, requestedLanguage: 'pt-BR' });
+    await place.fetchFields({ fields: ['displayName', 'rating', 'userRatingCount', 'reviews', 'googleMapsURI'] });
+    const list = (place.reviews || []).filter(r => r.text).slice(0, maxAvaliacoes);
+    if (!list.length) throw new Error('sem avaliações');
+    const head = `
+      <div class="rv-summary">
+        <div><span class="rv-score">${(place.rating || 0).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</span>
+        <span class="rv-stars" aria-label="Nota ${place.rating} de 5">${stars(place.rating || 0)}</span></div>
+        <p>${place.userRatingCount || 0} avaliações no Google</p>
+        <div class="rv-actions"><a class="btn btn-solid" href="${links.avaliar}" target="_blank" rel="noopener noreferrer">Avaliar no Google</a>
+        <a class="btn btn-line" href="${place.googleMapsURI || links.avaliacoes}" target="_blank" rel="noopener noreferrer">Ver todas ↗</a></div>
+      </div>`;
+    const track = document.createElement('div');
+    track.className = 'rv-track';
+    list.forEach(r => {
+      const card = document.createElement('figure');
+      card.className = 'rv-card';
+      const a = r.authorAttribution || {};
+      const txt = document.createElement('blockquote');
+      txt.textContent = r.text.length > 320 ? r.text.slice(0, 317).trimEnd() + '…' : r.text;
+      card.innerHTML = `<span class="rv-stars" aria-label="Nota ${r.rating} de 5">${stars(r.rating || 5)}</span>`;
+      card.append(txt);
+      const cap = document.createElement('figcaption');
+      const img = a.photoURI ? `<img src="${a.photoURI}" alt="" width="36" height="36" loading="lazy" referrerpolicy="no-referrer">` : `<span class="rv-initial">${(a.displayName || '?')[0]}</span>`;
+      cap.innerHTML = `${img}<span><b></b><small>${r.relativePublishTimeDescription || ''}</small></span>`;
+      q('b', cap).textContent = a.displayName || 'Paciente';
+      card.append(cap);
+      track.append(card);
+    });
+    box.innerHTML = head;
+    box.append(track);
+    const note = document.createElement('p');
+    note.className = 'rv-note';
+    note.textContent = 'Avaliações públicas carregadas do Google.';
+    box.append(note);
+  }
+  qa('[data-reviews]').forEach(box => {
+    if (C.google?.placeId && C.google?.apiKey) {
+      const io = new IntersectionObserver(([en]) => {
+        if (!en.isIntersecting) return;
+        io.disconnect();
+        reviewsLive(box).catch(() => reviewsFallback(box));
+      }, { rootMargin: '400px' });
+      io.observe(box);
+    } else reviewsFallback(box);
+  });
+
+  /* ---------- Salvar contato (vCard) ---------- */
+  qa('[data-vcard]').forEach(a => {
+    const e = C.endereco, ct = C.contato;
+    const lines = [
+      'BEGIN:VCARD', 'VERSION:3.0',
+      `N:Andrade;Wenas Thayson;;;`, `FN:${C.profissional}`, `ORG:${C.nome}`, 'TITLE:Quiropraxista',
+      ct.telefone ? `TEL;TYPE=CELL:+${ct.telefone}` : '',
+      ct.email ? `EMAIL;TYPE=WORK:${ct.email}` : '',
+      `URL:${location.origin + location.pathname.replace(/[^/]*$/, '')}`,
+      `ADR;TYPE=WORK:;${e.local};${e.rua.replace(/,/g, '\\,')};${e.cidade};${e.uf};${e.cep};Brasil`,
+      `NOTE:Agendamento pelo WhatsApp: ${links.whatsapp}. Instagram ${C.redes.instagramUser}.`,
+      'END:VCARD'
+    ].filter(Boolean).join('\r\n');
+    const href = 'data:text/vcard;charset=utf-8,' + enc(lines);
+    if (a.tagName === 'A') { a.href = href; a.download = 'Wenas-Quiropraxista.vcf'; return; }
+    a.addEventListener('click', () => {
+      const l = document.createElement('a');
+      l.href = href; l.download = 'Wenas-Quiropraxista.vcf';
+      document.body.append(l); l.click(); l.remove();
+    });
+  });
+
+  /* ---------- Compartilhar ---------- */
+  qa('[data-share]').forEach(btn => btn.addEventListener('click', async () => {
+    const data = { title: document.title, text: `${C.nome} · ${C.cidade}`, url: location.href };
+    try {
+      if (navigator.share) await navigator.share(data);
+      else { await navigator.clipboard.writeText(location.href); btn.dataset.done = 'Link copiado'; setTimeout(() => delete btn.dataset.done, 2200); }
+    } catch { /* cancelado */ }
+  }));
+
+  /* ---------- Privacidade (LGPD) ---------- */
+  const priv = q('#privacidade');
+  qa('[data-privacy]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); priv?.showModal(); }));
+  priv?.addEventListener('click', e => { if (e.target === priv) priv.close(); });
+  qa('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog')?.close()));
+
+  /* ---------- Botão flutuante do WhatsApp ---------- */
+  if (links.whatsapp && !q('.wa-float') && !('noFloat' in document.body.dataset)) {
+    const a = document.createElement('a');
+    a.className = 'wa-float';
+    a.href = waHref('Olá, Wenas! Vim pelo site e gostaria de agendar uma avaliação.');
+    a.target = '_blank'; a.rel = 'noopener noreferrer';
+    a.setAttribute('aria-label', 'Agendar pelo WhatsApp');
+    a.innerHTML = '<svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 7L3 29l6.4-2c2 1.1 4.3 1.7 6.6 1.7 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.4c-2.1 0-4.1-.6-5.9-1.7l-.4-.2-3.8 1.2 1.2-3.7-.3-.4c-1.2-1.8-1.8-3.8-1.8-5.9C5 9.9 9.9 5.2 16 5.2s11 4.7 11 10.6-4.9 10.6-11 10.6zm6-7.9c-.3-.2-2-1-2.3-1.1-.3-.1-.5-.2-.8.2-.2.3-.9 1.1-1.1 1.3-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.7-1.7-1-.9-1.7-2-1.9-2.3-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6l-1-2.5c-.3-.7-.6-.6-.8-.6h-.7c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.4c.2.2 2.4 3.6 5.8 5 .8.3 1.4.5 1.9.7.8.2 1.5.2 2.1.1.6-.1 2-.8 2.2-1.6.3-.8.3-1.4.2-1.6-.1-.1-.3-.2-.6-.3z"/></svg><span>Agendar</span>';
+    document.body.append(a);
+  }
+
+  /* ---------- Faixa de prévia ---------- */
+  if (C.preview && document.body.dataset.proposta) {
+    const nomesP = { essencia: ['Essência', 1], casa: ['Casa Wenas', 2], atlas: ['Atlas', 3] };
+    const [nome, n] = nomesP[document.body.dataset.proposta] || ['', 0];
+    const ribbon = document.createElement('div');
+    ribbon.className = 'preview-ribbon';
+    ribbon.innerHTML = `<span>Proposta ${n} de 3 · <b>${nome}</b></span><nav aria-label="Outras propostas"><a href="../">Ver as 3 propostas</a><a href="../guia/#${document.body.dataset.proposta}">Guia e comparação</a></nav><button type="button" aria-label="Esconder aviso de prévia">×</button>`;
+    q('button', ribbon).addEventListener('click', () => ribbon.remove());
+    document.body.append(ribbon);
+  }
+
+  /* ---------- Parallax suave ---------- */
+  const para = qa('[data-parallax]');
+  if (para.length && !reduce.matches) {
+    let pend = false;
+    const run = () => {
+      pend = false;
+      para.forEach(el => {
+        const r = el.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > innerHeight) return;
+        const k = Number(el.dataset.parallax) || 0.08;
+        el.style.setProperty('--py', `${((r.top + r.height / 2) - innerHeight / 2) * -k}px`);
+      });
+    };
+    addEventListener('scroll', () => { if (!pend) { pend = true; requestAnimationFrame(run); } }, { passive: true });
+    run();
+  }
+
+  /* ---------- Botões magnéticos (só com mouse) ---------- */
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches && !reduce.matches) {
+    qa('.magnetic').forEach(el => {
+      el.addEventListener('pointermove', e => {
+        const r = el.getBoundingClientRect();
+        el.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.18}px, ${(e.clientY - r.top - r.height / 2) * 0.28}px)`;
+      });
+      el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+    });
+  }
+})();

@@ -1,0 +1,7 @@
+# Versão de apresentação: fora dos buscadores até a aprovação do cliente.
+# No lançamento, troque por:
+#   User-agent: *
+#   Allow: /
+#   Sitemap: https://wenasquiropraxista.com.br/sitemap.xml
+User-agent: *
+Disallow: /

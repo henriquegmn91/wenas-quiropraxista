@@ -1,0 +1,107 @@
+/* Proposta 1 · Essência: cartão profissional e central da marca */
+.essencia{--bg:var(--paper);--accent:var(--oak-deep);--surface:#FFFCF7}
+
+.e-hero{min-height:100svh;display:grid;grid-template-columns:1.05fr .95fr;grid-template-rows:1fr auto;gap:28px clamp(32px,5vw,96px);padding:calc(var(--head) + clamp(28px,5vw,64px)) var(--pad) clamp(28px,3vw,44px);align-items:center;position:relative;isolation:isolate}
+.e-hero::before{content:"";position:absolute;z-index:-1;right:0;top:0;width:44%;height:78%;background:linear-gradient(180deg,var(--cream),transparent);border-bottom-left-radius:240px}
+.e-hero-copy{display:grid;gap:26px;align-content:center}
+.e-hero h1{font-size:clamp(72px,10.5vw,176px);line-height:.86;letter-spacing:-.05em}
+.e-hero h1 em{color:var(--oak)}
+.e-actions{display:flex;flex-wrap:wrap;gap:12px}
+.e-portrait{position:relative;justify-self:center;width:min(100%,520px)}
+.e-portrait-frame{aspect-ratio:4/5;border-radius:999px 999px 26px 26px;overflow:hidden;box-shadow:0 50px 90px -40px rgba(60,36,18,.55);outline:1px solid rgba(190,126,81,.35);outline-offset:14px}
+.e-portrait-frame img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;animation:zoom-out 2.2s var(--ease-out) both}
+@keyframes zoom-out{from{transform:scale(1.14)}to{transform:none}}
+.e-badge{position:absolute;left:-28px;bottom:42px;display:flex;align-items:center;gap:12px;padding:14px 20px 14px 14px;border-radius:18px;background:var(--ink);color:var(--paper);box-shadow:var(--shadow);animation:fade-up 1s var(--ease-out) .9s both}
+.e-badge svg{width:22px;height:44px;color:var(--oak-light)}
+.e-badge span{display:grid;font:500 21px/1.05 var(--serif)}
+.e-badge small{font:600 9.5px/1.4 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--sand)}
+.e-links{grid-column:1/-1;list-style:none;margin:0;padding:18px 0 0;display:flex;flex-wrap:wrap;gap:10px;border-top:1px solid var(--line)}
+.e-links a,.e-links button{display:inline-flex;align-items:center;gap:10px;padding:11px 18px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:14px;font-weight:600;transition:transform .35s var(--ease-out),border-color .3s,background .3s}
+.e-links a:hover,.e-links button:hover{transform:translateY(-3px);border-color:var(--oak)}
+.e-links svg{width:19px;height:19px;flex:none}
+.e-links button[data-done]{position:relative}.e-links button[data-done]::after{content:attr(data-done);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);font-size:12px;background:var(--ink);color:var(--paper);padding:5px 10px;border-radius:6px;white-space:nowrap}
+
+/* Faixa corrida */
+.marquee{overflow:hidden;background:var(--ink);color:var(--cream);padding:22px 0;border-block:1px solid rgba(255,255,255,.06)}
+.marquee-track{display:flex;gap:34px;width:max-content;animation:marquee 38s linear infinite;font:italic 500 clamp(26px,3vw,44px)/1 var(--serif);white-space:nowrap;align-items:center}
+.marquee-track i{font-style:normal;font-size:.5em;color:var(--oak-light)}
+@keyframes marquee{to{transform:translateX(-50%)}}
+.marquee:hover .marquee-track{animation-play-state:paused}
+
+/* Sobre */
+.e-about{display:grid;grid-template-columns:.85fr 1.15fr;gap:clamp(36px,7vw,120px);align-items:center}
+.e-about-photo{border-radius:28px;overflow:hidden;aspect-ratio:3/4;box-shadow:var(--shadow)}
+.e-about-photo img{width:100%;height:100%;object-fit:cover}
+.e-about-copy{display:grid;gap:26px}
+.e-about-copy .body-copy+.body-copy{margin-top:14px}
+.e-sign{font:italic 500 36px/1 var(--serif);color:var(--oak)}
+.e-numbers{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:10px;border-top:1px solid var(--line);padding-top:28px}
+.e-numbers dt{font:500 clamp(40px,4.2vw,64px)/1 var(--serif);letter-spacing:-.03em;color:var(--ink)}
+.e-numbers dd{font-size:13px;color:var(--muted);margin-top:8px;max-width:16ch}
+
+/* Tratamentos */
+.e-services{background:var(--cream)}
+.e-chapters{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,6vw,100px);align-items:start}
+.e-chapter-img{position:sticky;top:calc(var(--head) + 30px);aspect-ratio:4/5;border-radius:28px;overflow:hidden;background:var(--sand)}
+.e-chapter-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.06);transition:opacity .8s var(--ease),transform 1.4s var(--ease-out)}
+.e-chapter-img img.on{opacity:1;transform:none}
+.e-list details{border-bottom:1px solid rgba(43,42,39,.2)}
+.e-list summary{list-style:none;display:grid;grid-template-columns:44px 1fr 30px;align-items:center;gap:10px;padding:26px 0;cursor:pointer}
+.e-list summary::-webkit-details-marker{display:none}
+.e-list summary small{font:600 12px var(--sans);letter-spacing:.14em;color:var(--oak-deep)}
+.e-list summary span{font:500 clamp(26px,2.7vw,42px)/1.05 var(--serif);letter-spacing:-.02em;transition:transform .4s var(--ease)}
+.e-list summary:hover span{transform:translateX(6px)}
+.e-list summary i{width:30px;height:30px;border-radius:50%;border:1px solid currentColor;position:relative}
+.e-list summary i::before,.e-list summary i::after{content:"";position:absolute;left:50%;top:50%;width:11px;height:1.5px;background:currentColor;transform:translate(-50%,-50%);transition:transform .35s var(--ease)}
+.e-list summary i::after{transform:translate(-50%,-50%) rotate(90deg)}
+.e-list details[open] summary i::after{transform:translate(-50%,-50%) rotate(0)}
+.e-list details>div{padding:0 0 28px 54px;display:grid;gap:14px;animation:fade-up .55s var(--ease-out)}
+.e-list details p{color:#4d463e;max-width:54ch}
+
+/* Passos */
+.e-timeline{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:20px;counter-reset:s}
+.e-timeline li{position:relative;padding:30px 26px 34px;border-radius:24px;background:var(--surface);border:1px solid var(--line);display:grid;gap:12px;align-content:start;transition:transform .5s var(--ease-out),box-shadow .5s}
+.e-timeline li:hover{transform:translateY(-6px);box-shadow:var(--shadow)}
+.e-timeline span{font:500 15px var(--caps);letter-spacing:.2em;color:var(--oak)}
+.e-timeline p{font-size:15px;color:var(--muted)}
+.e-timeline li:not(:last-child)::after{content:"";position:absolute;top:44px;right:-20px;width:20px;height:1px;background:var(--oak-light)}
+
+/* Avaliações */
+.e-reviews{padding-top:0}
+
+/* Instagram */
+.e-insta{background:var(--ink-2);color:var(--paper);--line:rgba(244,239,231,.18);--muted:rgba(244,239,231,.65);--surface:#262421}
+.e-insta .eyebrow{color:var(--sand)}
+.e-insta-head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:40px}
+.e-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.e-grid a{aspect-ratio:1;border-radius:16px;overflow:hidden;position:relative}
+.e-grid a::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 50%,rgba(0,0,0,.5));opacity:0;transition:opacity .4s}
+.e-grid a:hover::after{opacity:1}
+.e-grid img{width:100%;height:100%;object-fit:cover;transition:transform 1s var(--ease-out)}
+.e-grid a:hover img{transform:scale(1.08)}
+
+/* Contato */
+.e-contact{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,60px);align-items:stretch;background:var(--paper)}
+.e-contact-card{display:grid;gap:22px;align-content:start;padding:clamp(28px,4vw,52px);border-radius:28px;background:var(--surface);border:1px solid var(--line)}
+.e-facts{display:grid;gap:20px}
+.e-facts dt{font:600 11px var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.e-contact .map-box{min-height:480px}
+
+@media (max-width:980px){
+  .e-hero{grid-template-columns:1fr;min-height:auto}
+  .e-hero::before{width:100%;height:46%;top:auto;bottom:0;border-radius:200px 200px 0 0}
+  .e-portrait{width:min(100%,420px);order:-1}
+  .e-badge{left:0}
+  .e-about,.e-chapters,.e-contact{grid-template-columns:1fr}
+  .e-chapter-img{position:relative;top:0;aspect-ratio:16/11}
+  .e-timeline{grid-template-columns:1fr 1fr}
+  .e-timeline li::after{display:none}
+  .e-grid{grid-template-columns:repeat(3,1fr)}
+}
+@media (max-width:560px){
+  .e-numbers{grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .e-numbers dt{font-size:34px}
+  .e-timeline{grid-template-columns:1fr}
+  .e-list details>div{padding-left:0}
+  .e-links{gap:8px}.e-links a,.e-links button{padding:10px 14px;font-size:13px}
+}
