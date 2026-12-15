@@ -192,6 +192,7 @@
     if (!ok && navigator.clipboard) { navigator.clipboard.writeText(txt).catch(() => {}); ok = true; }
     return ok;
   }
+  window.WENAS_COPY = copiar;
   function diasDeAtendimento() {
     const A = C.agendamento || {};
     const p = new Intl.DateTimeFormat('en-CA', { timeZone: C.horario?.fuso || 'America/Porto_Velho', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).split('-').map(Number);
@@ -301,7 +302,9 @@
       (e.detail?.motivos || []).forEach(m => marca('motivo', m));
       const t = extra();
       ex.hidden = !t;
-      if (t) { const k = (t.match(/^•/gm) || []).length; ex.textContent = `Inclui ${k} pergunta${k > 1 ? 's' : ''} que você separou para a avaliação.`; }
+      if (t) { const k = (t.match(/^•/gm) || []).length; ex.textContent = e.detail?.label || `Inclui ${k} pergunta${k > 1 ? 's' : ''} que você separou para a avaliação.`; }
+      const nm = q('input[name="nome"]', form);
+      if (e.detail?.nome && nm && !nm.value) nm.value = e.detail.nome;
     });
     form.addEventListener('submit', e => {
       e.preventDefault();

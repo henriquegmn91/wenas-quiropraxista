@@ -68,13 +68,14 @@
       <div class="atlas-intro">
         <p class="eyebrow rule">Atlas da coluna</p>
         <h2>Onde a sua coluna <em>reclama?</em></h2>
-        <p class="body-copy">Role a página ou toque em uma região. Veja as situações mais comuns em cada parte da coluna e separe as perguntas que você quer fazer na avaliação.</p>
+        <p class="body-copy">Role a página ou toque em uma região. A coluna mostra as queixas mais comuns em cada parte. Use como guia e, logo abaixo, conte com as suas palavras o que você está sentindo.</p>
       </div>
       <figure class="atlas-figure">
         <div class="atlas-art">
           <img src="../assets/img/coluna-bronze-alpha.webp" width="1024" height="1536" alt="Representação artística da coluna vertebral em bronze." loading="lazy">
           <span class="locator" aria-hidden="true"><i></i></span>
           <span class="band" aria-hidden="true"></span>
+          <ul class="complaints" aria-label="Queixas mais comuns nesta região"></ul>
         </div>
       </figure>
       <div class="atlas-controls">
@@ -86,35 +87,49 @@
         <div class="region-card" aria-live="polite" aria-atomic="true">
           <p class="region-title">Cervical</p>
           <p class="region-copy">O pescoço sustenta a cabeça o dia inteiro.</p>
-          <ul class="region-tags"></ul>
         </div>
-        <a class="textlink" href="#pauta" id="take-region">Separar perguntas sobre esta região ↓</a>
+        <a class="textlink" href="#pauta" id="take-region">Contar o que estou sentindo ↓</a>
       </div>
       <div class="atlas-floor"><div class="atlas-meter" aria-hidden="true"><i></i></div><span class="atlas-count">01 / 03</span></div>
     </div>
   </section>
 
-  <!-- MINHAS PERGUNTAS -->
+  <!-- CONTE O QUE SENTE -->
   <section class="section a-notes" id="pauta">
     <div class="a-notes-copy">
-      <p class="eyebrow rule reveal">Sua avaliação</p>
-      <h2 class="reveal">Chegue com as perguntas <em>certas.</em></h2>
-      <p class="body-copy reveal">Marque o que você quer entender melhor. As perguntas entram no seu pedido de horário, e Wenas já sabe por onde começar a conversa.</p>
+      <p class="eyebrow rule reveal">Antes da avaliação</p>
+      <h2 class="reveal">Conte o que você está <em>sentindo.</em></h2>
+      <p class="body-copy reveal">Escreva do seu jeito: onde incomoda, desde quando e o que piora. A mensagem vai para o WhatsApp do consultório, e Wenas responde com o melhor caminho para o seu caso.</p>
+      <p class="fine reveal">Não precisa usar termos técnicos. O Atlas acima serve de guia, se ajudar.</p>
     </div>
-    <div class="notes-panel reveal">
-      <div class="note-tabs" role="tablist" aria-label="Região da coluna">
-        <button role="tab" aria-selected="true" data-tab="0">Cervical</button>
-        <button role="tab" aria-selected="false" data-tab="1">Torácica</button>
-        <button role="tab" aria-selected="false" data-tab="2">Lombar</button>
-      </div>
-      <fieldset id="note-options"><legend class="sr-only">Perguntas para levar</legend></fieldset>
+    <form class="notes-panel reveal" id="sinto" novalidate>
+      <fieldset class="note-group"><legend>Onde incomoda? <small>marque quantos quiser</small></legend>
+        <div class="note-chips">
+          <label><input type="checkbox" name="regiao" value="Cervical"><span>Pescoço e ombros</span></label>
+          <label><input type="checkbox" name="regiao" value="Torácica"><span>Meio das costas</span></label>
+          <label><input type="checkbox" name="regiao" value="Lombar"><span>Parte baixa das costas</span></label>
+          <label><input type="checkbox" name="regiao" value="Outro lugar"><span>Outro lugar</span></label>
+        </div>
+      </fieldset>
+      <label class="note-field"><span>O que você está sentindo?</span>
+        <textarea name="relato" rows="5" maxlength="700" placeholder="Ex.: Há duas semanas acordo com o pescoço travado e, no fim do dia, sinto os ombros pesados."></textarea>
+        <small class="note-count" aria-hidden="true">0 / 700</small>
+      </label>
+      <fieldset class="note-group"><legend>Há quanto tempo? <small>opcional</small></legend>
+        <div class="note-chips">
+          <label><input type="radio" name="tempo" value="começou há poucos dias"><span>Poucos dias</span></label>
+          <label><input type="radio" name="tempo" value="algumas semanas"><span>Algumas semanas</span></label>
+          <label><input type="radio" name="tempo" value="alguns meses"><span>Alguns meses</span></label>
+          <label><input type="radio" name="tempo" value="mais de um ano"><span>Mais de um ano</span></label>
+        </div>
+      </fieldset>
+      <label class="note-field"><span>Seu nome <small>(opcional)</small></span><input name="nome" autocomplete="name" maxlength="60" placeholder="Como você gosta de ser chamado?"></label>
       <div class="note-actions">
-        <button type="button" class="btn btn-solid" id="send-notes" disabled><svg class="ico"><use href="../assets/img/icons.svg#i-clock"/></svg>Levar para o meu pedido ↓</button>
-        <button type="button" class="btn btn-line" id="copy-notes" disabled>Copiar perguntas</button>
+        <button type="submit" class="btn btn-solid"><svg class="ico"><use href="../assets/img/icons.svg#i-wa"/></svg>Enviar pelo WhatsApp</button>
+        <button type="button" class="btn btn-line" id="note-to-booking">Prefiro já escolher um horário ↓</button>
       </div>
-      <p class="fine" id="note-status" role="status">Marque pelo menos uma pergunta.</p>
-      <textarea id="manual-copy" aria-label="Perguntas selecionadas para copiar" readonly hidden></textarea>
-    </div>
+      <p class="fine" id="note-status" role="status">A mensagem só sai do seu aparelho quando você envia.</p>
+    </form>
   </section>
 
   <!-- AGENDAR -->
@@ -122,7 +137,7 @@
     <div class="section-head">
       <p class="eyebrow rule reveal">Agende sua avaliação</p>
       <h2 class="reveal" id="bk-t">Seu horário, <em>do seu jeito.</em></h2>
-      <p class="body-copy reveal">Conte o que você procura e escolha o dia e o período. O seu pedido chega pronto no WhatsApp do consultório, com as perguntas que você separou, e o horário é confirmado com você.</p>
+      <p class="body-copy reveal">Conte o que você procura e escolha o dia e o período. O seu pedido chega pronto no WhatsApp do consultório, com o que você contou sobre o que está sentindo, e o horário é confirmado com você.</p>
       <ul class="bk-points stagger">
         <li>Atendimento individual, com hora marcada</li>
         <li>O consultório confirma o horário exato com você</li>

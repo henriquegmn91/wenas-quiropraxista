@@ -1,28 +1,40 @@
-/* Atlas: coluna fixa na rolagem, regiões e montador de perguntas */
+/* Atlas: coluna fixa na rolagem, queixas por região e relato livre para o WhatsApp */
 (() => {
   'use strict';
   const q = (s, r = document) => r.querySelector(s);
   const qa = (s, r = document) => Array.from(r.querySelectorAll(s));
   const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+  const calmo = matchMedia('(prefers-reduced-motion: reduce)');
 
+  // queixas: as mais comuns em cada região, mostradas sobre a coluna
   const regions = [
-    { nome: 'Cervical', motivo: 'Pescoço e ombros', x: 50, y: 15, copy: 'O pescoço sustenta a cabeça o dia inteiro. Horas no celular ou no computador, um travesseiro ruim e a tensão do dia costumam pesar aqui.', tags: ['Pescoço duro ao acordar', 'Ombros tensos', 'Horas no celular', 'Dificuldade para virar a cabeça'] },
-    { nome: 'Torácica', motivo: 'Meio das costas', x: 52, y: 42, copy: 'O meio das costas, junto às costelas. Quem passa o dia sentado ou carrega a tensão do trabalho nos ombros costuma sentir por aqui.', tags: ['Peso entre as escápulas', 'Trabalho sentado', 'Tensão no fim do dia', 'Girar o tronco'] },
-    { nome: 'Lombar', motivo: 'Lombar', x: 50, y: 70, copy: 'A base das costas trabalha cada vez que você senta, levanta, carrega peso ou treina. É uma das queixas mais comuns no consultório.', tags: ['Ao levantar da cadeira', 'Hérnia de disco', 'Carregar peso', 'Treino e corrida'] }
+    { nome: 'Cervical', motivo: 'Pescoço e ombros', x: 50, y: 15, copy: 'O pescoço sustenta a cabeça o dia inteiro. Horas no celular ou no computador, um travesseiro ruim e a tensão do dia costumam pesar aqui.', queixas: ['Pescoço travado ao acordar', 'Ombros pesados e tensos', 'Dor ao virar a cabeça', 'Dor de cabeça por tensão'] },
+    { nome: 'Torácica', motivo: 'Meio das costas', x: 52, y: 42, copy: 'O meio das costas, junto às costelas. Quem passa o dia sentado ou carrega a tensão do trabalho nos ombros costuma sentir por aqui.', queixas: ['Peso entre as escápulas', 'Cansaço de ficar sentado', 'Rigidez ao girar o tronco', 'Postura curvada'] },
+    { nome: 'Lombar', motivo: 'Lombar', x: 50, y: 70, copy: 'A base das costas trabalha cada vez que você senta, levanta, carrega peso ou treina. É uma das queixas mais comuns no consultório.', queixas: ['Dor ao levantar da cadeira', 'Hérnia de disco', 'Dor que desce para a perna', 'Travou ao pegar peso'] }
   ];
-  const prompts = [
-    ['O que pode estar deixando o meu pescoço travado?', 'A minha postura no celular e no computador influencia?', 'Vale levar exames antigos da cervical?', 'O que posso fazer em casa entre as sessões?'],
-    ['Por que sinto peso entre as escápulas no fim do dia?', 'Passar o dia sentado influencia nas minhas costas?', 'A respiração tem relação com essa região?', 'Como vamos acompanhar a evolução?'],
-    ['O que pode estar causando a dor na minha lombar?', 'Posso levar o meu laudo de hérnia de disco?', 'Quando posso voltar a treinar ou a carregar peso?', 'O Pilates pode entrar no meu plano?']
-  ];
+  // posição de cada queixa em relação ao ponto da região: lado e deslocamento vertical (%)
+  const lugares = [['e', -7], ['d', -3], ['e', 4], ['d', 8]];
 
   /* ---------- Atlas ---------- */
   const track = q('.atlas-track'), stage = q('.atlas-stage');
-  const btns = qa('[data-region]'), card = q('.region-card');
+  const btns = qa('[data-region]'), card = q('.region-card'), lista = q('.complaints');
   if (!track || !stage) return;
   const pinned = matchMedia('(min-width:900px) and (min-height:650px) and (prefers-reduced-motion:no-preference)');
   let active = -1;
 
+  function queixas(r) {
+    if (!lista) return;
+    lista.innerHTML = '';
+    r.queixas.forEach((t, i) => {
+      const [lado, dy] = lugares[i % lugares.length];
+      const li = document.createElement('li');
+      li.className = 'cq cq-' + lado;
+      li.style.top = (r.y + dy) + '%';
+      li.style.animationDelay = (calmo.matches ? 0 : 120 + i * 110) + 'ms';
+      li.textContent = t;
+      lista.append(li);
+    });
+  }
   function show(i) {
     if (active === i) return;
     active = i;
@@ -33,9 +45,8 @@
     stage.style.setProperty('--meter', (i + 1) / 3);
     q('.region-title', card).textContent = r.nome;
     q('.region-copy', card).textContent = r.copy;
-    const ul = q('.region-tags', card); ul.innerHTML = '';
-    r.tags.forEach(t => { const li = document.createElement('li'); li.textContent = t; ul.append(li); });
     card.classList.remove('enter'); void card.offsetWidth; card.classList.add('enter');
+    queixas(r);
     q('.atlas-count').textContent = '0' + (i + 1) + ' / 03';
   }
   const geo = () => ({ start: track.getBoundingClientRect().top + scrollY, span: Math.max(1, track.offsetHeight - stage.offsetHeight) });
@@ -61,64 +72,60 @@
   }
   addEventListener('scroll', () => { if (!raf) { raf = true; requestAnimationFrame(onScroll); } }, { passive: true });
 
-  /* ---------- Minhas perguntas ---------- */
-  const tabs = qa('[data-tab]'), box = q('#note-options');
-  const copyBtn = q('#copy-notes'), sendBtn = q('#send-notes'), status = q('#note-status'), manual = q('#manual-copy');
-  const sel = prompts.map(() => new Set());
-  let tab = 0;
+  /* ---------- Conte o que você está sentindo ---------- */
+  const form = q('#sinto');
+  if (!form) return;
+  const relato = q('textarea[name="relato"]', form), conta = q('.note-count', form), status = q('#note-status');
+  const dados = () => {
+    const f = new FormData(form);
+    return { regioes: f.getAll('regiao'), relato: (f.get('relato') || '').trim(), tempo: f.get('tempo') || '', nome: (f.get('nome') || '').trim() };
+  };
+  const ondeTexto = rs => rs.map(r => { const g = regions.find(x => x.nome === r); return g ? g.motivo.toLowerCase() : r.toLowerCase(); }).join(', ');
+  const corpo = d => [
+    d.regioes.length ? `Onde incomoda: ${ondeTexto(d.regioes)}.` : '',
+    d.tempo ? `Há quanto tempo: ${d.tempo}.` : '',
+    d.relato ? `O que estou sentindo: ${d.relato}` : ''
+  ].filter(Boolean).join('\n');
 
-  function total() { return sel.reduce((s, x) => s + x.size, 0); }
-  function lista() {
-    return sel.flatMap((set, i) => set.size ? [regions[i].nome + ':\n' + [...set].sort().map(j => '• ' + prompts[i][j]).join('\n')] : []).join('\n\n');
-  }
-  function message() { return 'Perguntas para a minha avaliação:\n\n' + lista(); }
-  let levado = false;
-  // O pedido de horário (core.js) inclui as perguntas depois que a pessoa leva a lista.
-  window.WENAS_BOOKING_EXTRA = () => (levado && total() ? message() : '');
-  function refresh() {
-    const t = total();
-    copyBtn.disabled = sendBtn.disabled = t === 0;
-    copyBtn.textContent = 'Copiar perguntas' + (t ? ` (${t})` : '');
-    status.textContent = t ? `${t} pergunta${t > 1 ? 's' : ''} marcada${t > 1 ? 's' : ''}.` : 'Marque pelo menos uma pergunta.';
-    if (levado) document.dispatchEvent(new CustomEvent('wenas:extra', { detail: { motivos: [] } }));
-    tabs.forEach((b, i) => {
-      const n = sel[i].size;
-      b.innerHTML = regions[i].nome + (n ? `<b>${n}</b>` : '');
-    });
-    manual.hidden = true;
-  }
-  function render() {
-    qa('label', box).forEach(l => l.remove());
-    prompts[tab].forEach((text, i) => {
-      const label = document.createElement('label'), check = document.createElement('input'), span = document.createElement('span');
-      check.type = 'checkbox'; check.checked = sel[tab].has(i); span.textContent = text;
-      check.addEventListener('change', () => { check.checked ? sel[tab].add(i) : sel[tab].delete(i); refresh(); });
-      label.append(check, span); box.append(label);
-    });
-    tabs.forEach((b, i) => b.setAttribute('aria-selected', String(i === tab)));
-    refresh();
-  }
-  tabs.forEach((b, i) => b.addEventListener('click', () => { tab = i; render(); }));
-  q('#take-region')?.addEventListener('click', () => { tab = Math.max(0, active); render(); });
+  relato.addEventListener('input', () => { conta.textContent = `${relato.value.length} / 700`; form.classList.remove('is-warn'); });
 
-  async function copy(text) {
-    try { await navigator.clipboard.writeText(text); return true; }
-    catch {
-      manual.hidden = false; manual.value = text; manual.focus(); manual.select();
-      try { return document.execCommand('copy'); } catch { return false; }
+  // "Contar o que estou sentindo" no Atlas marca a região em destaque
+  q('#take-region')?.addEventListener('click', () => {
+    const r = regions[Math.max(0, active)];
+    const c = qa('input[name="regiao"]', form).find(x => x.value === r.nome);
+    if (c) c.checked = true;
+    setTimeout(() => relato.focus({ preventScroll: true }), calmo.matches ? 0 : 700);
+  });
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const d = dados();
+    if (d.relato.length < 5) {
+      form.classList.add('is-warn');
+      status.textContent = 'Escreva em poucas palavras o que você está sentindo.';
+      relato.focus();
+      return;
     }
-  }
-  copyBtn.addEventListener('click', async () => {
-    status.textContent = (await copy(message())) ? 'Perguntas copiadas. Cole no WhatsApp ou nas notas do celular.' : 'Texto selecionado. Use a opção Copiar do seu aparelho.';
+    const msg = ['Olá, Wenas! Vim pelo site e quero contar o que estou sentindo.', corpo(d), d.nome ? `Nome: ${d.nome}` : ''].filter(Boolean).join('\n');
+    const href = window.WENAS_WA ? window.WENAS_WA(msg) : '';
+    const hasText = /[?&]text=/.test(href || '');
+    // link de mensagem não aceita texto pronto: copia antes de abrir, no mesmo clique
+    if (!hasText && window.WENAS_COPY) window.WENAS_COPY(msg);
+    status.textContent = hasText ? 'Abrindo o WhatsApp…' : 'Mensagem copiada. No WhatsApp, é só colar e enviar.';
+    if (href) window.open(href, '_blank', 'noopener');
   });
-  sendBtn.addEventListener('click', () => {
+
+  // Levar o relato para o pedido de horário
+  let levado = false;
+  window.WENAS_BOOKING_EXTRA = () => { const d = dados(); return levado && (d.relato || d.tempo) ? corpo({ ...d, regioes: [] }) : ''; };
+  q('#note-to-booking').addEventListener('click', () => {
     levado = true;
-    const motivos = sel.flatMap((set, i) => set.size ? [regions[i].motivo] : []);
-    document.dispatchEvent(new CustomEvent('wenas:extra', { detail: { motivos } }));
-    status.textContent = 'Perguntas incluídas no seu pedido. Agora escolha o dia e o período.';
-    q('#agendar')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    const d = dados();
+    const motivos = d.regioes.map(r => regions.find(x => x.nome === r)?.motivo).filter(Boolean);
+    document.dispatchEvent(new CustomEvent('wenas:extra', { detail: { motivos, nome: d.nome, label: d.relato ? 'Inclui o que você contou sobre o que está sentindo.' : '' } }));
+    status.textContent = 'Agora escolha o dia e o período.';
+    q('#agendar')?.scrollIntoView({ behavior: calmo.matches ? 'auto' : 'smooth', block: 'start' });
   });
-  render();
 
   /* ---------- Brilho que segue o cursor nos cards ---------- */
   if (matchMedia('(pointer:fine)').matches) {
