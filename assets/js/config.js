@@ -39,16 +39,16 @@ window.WENAS = {
     youtube: ''
   },
 
-  // Fuso de Rondônia. Formato: [abre, fecha] em horas decimais. Intervalo das 14h às 16h.
+  // Fuso de Rondônia. Formato: [abre, fecha] em horas decimais. Intervalo das 12h às 14h.
   horario: {
     fuso: 'America/Porto_Velho',
-    texto: 'Segunda a sexta, 8h às 18h (intervalo das 14h às 16h)',
+    texto: 'Segunda a sexta, 8h às 12h e 14h às 18h',
     dias: {
-      1: [[8, 14], [16, 18]],
-      2: [[8, 14], [16, 18]],
-      3: [[8, 14], [16, 18]],
-      4: [[8, 14], [16, 18]],
-      5: [[8, 14], [16, 18]]
+      1: [[8, 12], [14, 18]],
+      2: [[8, 12], [14, 18]],
+      3: [[8, 12], [14, 18]],
+      4: [[8, 12], [14, 18]],
+      5: [[8, 12], [14, 18]]
     }
   },
 
