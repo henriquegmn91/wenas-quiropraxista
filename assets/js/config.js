@@ -27,7 +27,7 @@ window.WENAS = {
     uf: 'RO',
     cep: '76982-244',
     // Link do Perfil da Empresa no Google (botão "Compartilhar" do Maps). Enquanto vazio, usa a busca.
-    mapsLink: '',
+    mapsLink: 'https://maps.google.com/?cid=11546435369470205294',
     busca: 'Av. Perimetral, 4417, Vilhena, RO, Brasil'
   },
 
@@ -69,11 +69,17 @@ window.WENAS = {
     Com a lista preenchida, ela tem prioridade sobre a versão automática abaixo.
   */
   avaliacoes: {
-    atualizadoEm: '',      // AAAA-MM-DD, aparece como "atualizadas em ..."
-    nota: 0,               // nota geral do perfil, ex.: 4.9
-    total: 0,              // número de avaliações no perfil
+    atualizadoEm: '2026-12-15', // AAAA-MM-DD, aparece como "atualizadas em ..."
+    nota: 5.0,             // nota geral do perfil, ex.: 4.9
+    total: 51,             // número de avaliações no perfil
     mostrar: 5,
     lista: [
+      // Escolhidas em 15/12/2026 entre as 10 avaliações mais recentes com texto (todas 5 estrelas).
+      { nome: 'Maria José V.', nota: 5, quando: 'há 1 ano', texto: 'Estivemos fim de ano com ele, meu marido saiu de lá sem dor 🙏🙏 ótimo profissional👏👏👏super hiper recomendo' },
+      { nome: 'Rosmari L.', nota: 5, quando: 'há 2 anos', texto: 'Super recomendo! Otimo profissional, sentia muitas dores pela coluna e braços e dores de cabeça, apartir da primeira sessão de quiropraxia já melhorou não sinto mais! Super recomendo' },
+      { nome: 'Kenneder S.', nota: 5, quando: 'há 2 anos', texto: 'Muito bom o trabalho do Quiropraxista Wenas, fui bem atendido e resolveu o problema em minha coluna. Super recomendo.' },
+      { nome: 'Elisete Z.', nota: 5, quando: 'há 2 anos', texto: 'Sou grata pelo ótimo atendimento do profissional wenas_quiroprata recomendo a tds.' },
+      { nome: 'Fábio K.', nota: 5, quando: 'há 2 anos', texto: 'Ótimo atendimento. Super recomendo.' },
       // { nome: 'Ana P.', nota: 5, quando: 'há 2 semanas', texto: 'Cheguei com a lombar travada e ...' },
       // "quando" é copiado do Google. Se souber o dia exato, use data: '2026-12-01' (fica mais preciso).
     ]
