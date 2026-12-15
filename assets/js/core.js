@@ -256,7 +256,7 @@
         </fieldset>
         <div class="bk-row">
           <label class="bk-field"><span>Seu nome <small>(opcional)</small></span><input name="nome" autocomplete="name" maxlength="60" placeholder="Como você gosta de ser chamado?"></label>
-          ${origens.length ? `<label class="bk-field"><span>Como conheceu o Wenas? <small>(opcional)</small></span><select name="origem"><option value="">Escolher</option>${origens.map(o => `<option>${esc(o)}</option>`).join('')}</select></label>` : ''}
+          ${origens.length ? `<label class="bk-field" data-bk-origem><span>Como conheceu o Wenas?</span><select name="origem" required aria-required="true"><option value="">Escolher</option>${origens.map(o => `<option>${esc(o)}</option>`).join('')}</select></label>` : ''}
         </div>
         <p class="bk-extra" data-bk-extra hidden></p>
         <div class="bk-foot">
@@ -288,6 +288,7 @@
         fx.innerHTML = d.faixas.map(([a, b], i) => `<label class="bk-chip"><input type="radio" name="faixa" value="${hh(a)} às ${hh(b)}"${d.faixas.length === 1 && !i ? ' checked' : ''}><span>${a < 12 ? (b > 13 ? 'Manhã e início da tarde' : 'Manhã') : a < 18 ? 'Tarde' : 'Noite'} · ${hh(a)} às ${hh(b)}</span></label>`).join('');
       }
       if (e.target.name === 'motivo') sincroniza();
+      if (e.target.name === 'origem') e.target.closest('.bk-field').classList.remove('is-warn');
       resumo();
     });
     // Frases "Para quem é", links dos tratamentos e o Atlas preenchem o pedido.
@@ -310,6 +311,8 @@
       e.preventDefault();
       const s = sel();
       if (!s.d || !s.faixa) { sum.textContent = !s.d ? 'Escolha um dia para continuar.' : 'Escolha o período para continuar.'; sum.classList.add('is-warn'); (s.d ? fx : q('.bk-days', form)).scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+      const og = q('select[name="origem"]', form);
+      if (og && !s.origem) { sum.textContent = 'Conte como conheceu o Wenas para continuar.'; sum.classList.add('is-warn'); og.closest('.bk-field').classList.add('is-warn'); og.scrollIntoView({ block: 'center', behavior: 'smooth' }); og.focus({ preventScroll: true }); return; }
       const msg = [
         `Olá, Wenas! Vim pelo site e quero agendar: ${s.tipo}.`,
         s.motivos.length ? `O que me traz: ${s.motivos.join(', ')}.` : '',
