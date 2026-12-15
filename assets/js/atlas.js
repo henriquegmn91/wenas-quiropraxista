@@ -97,11 +97,16 @@
     setTimeout(() => relato.focus({ preventScroll: true }), calmo.matches ? 0 : 700);
   });
 
+  form.addEventListener('input', e => {
+    const fld = e.target.closest('.note-field');
+    if (fld && (e.target.value || '').trim().length >= (e.target === relato ? 5 : 2)) fld.classList.remove('is-warn');
+  });
   form.addEventListener('submit', e => {
     e.preventDefault();
     const d = dados();
     if (d.relato.length < 5) {
       form.classList.add('is-warn');
+      relato.closest('.note-field')?.classList.add('is-warn');
       status.textContent = 'Escreva em poucas palavras o que você está sentindo.';
       relato.focus();
       return;
@@ -113,6 +118,7 @@
       nm.focus();
       return;
     }
+    form.classList.remove('is-warn');
     const msg = ['Olá, Wenas! Vim pelo site e quero contar o que estou sentindo.', corpo(d), d.nome ? `Nome: ${d.nome}` : ''].filter(Boolean).join('\n');
     const href = window.WENAS_WA ? window.WENAS_WA(msg) : '';
     const hasText = /[?&]text=/.test(href || '');

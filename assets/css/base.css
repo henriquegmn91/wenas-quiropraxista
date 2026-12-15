@@ -346,3 +346,8 @@ dialog::backdrop{background:rgba(20,18,15,.6);backdrop-filter:blur(6px)}
 .rv-card blockquote{margin:0}
 .bk-field.is-warn select{border-color:#c0392b;box-shadow:0 0 0 3px rgba(192,57,43,.18)}
 .bk-field.is-warn input{border-color:#c0392b;box-shadow:0 0 0 3px rgba(192,57,43,.18)}
+
+/* Destaque padrão de campo obrigatório */
+.bk-group.is-warn{outline:2px solid #c0392b;outline-offset:8px;border-radius:14px}
+.bk-group.is-warn legend{color:#c0392b}
+.bk-field.is-warn span,.note-field.is-warn span{color:#c0392b}

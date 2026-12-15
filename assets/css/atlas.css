@@ -192,3 +192,5 @@
 .notes-panel .fine{font-size:13px;color:var(--muted);min-height:1.4em;margin:0}
 @media (min-width:900px){.cq{max-width:min(calc(50% - 34px),158px)}}
 .note-field.is-warn input{border-color:#e07a5f;box-shadow:0 0 0 3px rgba(224,122,95,.2)}
+#sinto.is-warn textarea,.note-field.is-warn textarea{border-color:#e07a5f;box-shadow:0 0 0 3px rgba(224,122,95,.2)}
+.bk-group.is-warn,.bk-group.is-warn legend,.bk-field.is-warn span,.note-field.is-warn span{color:#f0a58a;outline-color:#e07a5f}

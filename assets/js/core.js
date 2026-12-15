@@ -289,6 +289,7 @@
       }
       if (e.target.name === 'motivo') sincroniza();
       if (e.target.name === 'origem') e.target.closest('.bk-field').classList.remove('is-warn');
+      if (e.target.name === 'dia' || e.target.name === 'faixa') e.target.closest('fieldset')?.classList.remove('is-warn');
       resumo();
     });
     // Frases "Para quem é", links dos tratamentos e o Atlas preenchem o pedido.
@@ -311,7 +312,7 @@
     form.addEventListener('submit', e => {
       e.preventDefault();
       const s = sel();
-      if (!s.d || !s.faixa) { sum.textContent = !s.d ? 'Escolha um dia para continuar.' : 'Escolha o período para continuar.'; sum.classList.add('is-warn'); (s.d ? fx : q('.bk-days', form)).scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+      if (!s.d || !s.faixa) { sum.textContent = !s.d ? 'Escolha um dia para continuar.' : 'Escolha o período para continuar.'; sum.classList.add('is-warn'); (s.d ? fx : q('.bk-days', form)).closest('fieldset').classList.add('is-warn'); (s.d ? fx : q('.bk-days', form)).scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
       const nmI = q('input[name="nome"]', form);
       if (nmI && s.nome.length < 2) { sum.textContent = 'Escreva o seu nome para continuar.'; sum.classList.add('is-warn'); nmI.closest('.bk-field').classList.add('is-warn'); nmI.scrollIntoView({ block: 'center', behavior: 'smooth' }); nmI.focus({ preventScroll: true }); return; }
       const og = q('select[name="origem"]', form);
