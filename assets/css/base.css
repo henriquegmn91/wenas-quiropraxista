@@ -331,3 +331,16 @@ dialog::backdrop{background:rgba(20,18,15,.6);backdrop-filter:blur(6px)}
 /* Responsável técnica (Pilates) */
 .resp{margin:10px 0 0;font-size:12.5px;font-weight:600;letter-spacing:.01em;color:var(--muted)}
 .rv-after{margin-top:22px}
+
+/* Avaliações no estilo do Google */
+.rv-gstyle{align-items:center}
+.rv-gbrand{display:inline-flex;align-items:center;gap:8px;padding:8px 14px 8px 10px;border-radius:999px;background:#fff;color:#202124;box-shadow:0 4px 18px -8px rgba(0,0,0,.35)}
+.rv-gbrand b{font:500 17px/1 Arial,Helvetica,sans-serif;letter-spacing:-.01em}
+.rv-gbrand small{font:400 13px/1 Arial,Helvetica,sans-serif;color:#5f6368}
+.rv-card figcaption{position:relative;padding-right:26px}
+.rv-card figcaption img,.rv-card .rv-initial{width:40px;height:40px;font-size:17px}
+.rv-gmark{position:absolute;right:0;top:50%;translate:0 -50%;display:grid}
+.rv-meta{display:flex;align-items:center;gap:10px;margin:0}
+.rv-meta .rv-stars{font-size:16px;color:#FBBC04}
+.rv-meta small{font-size:13px;color:var(--muted)}
+.rv-card blockquote{margin:0}

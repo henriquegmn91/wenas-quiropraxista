@@ -392,11 +392,13 @@
 
   /* ---------- Avaliações do Google ---------- */
   const stars = n => '★★★★★'.slice(0, Math.round(n)) + '☆☆☆☆☆'.slice(0, 5 - Math.round(n));
+  const GLOGO = (w = 40) => `<svg viewBox="0 0 48 48" width="${w}" height="${w}" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>`;
+  const CORES = ['#1a73e8', '#d93025', '#188038', '#e37400', '#a142f4', '#12b5cb', '#c5221f', '#5f6368'];
   function reviewsFallback(box) {
     box.classList.add('fallback');
     box.innerHTML = `
       <div class="rv-cta">
-        <div class="rv-g" aria-hidden="true"><svg viewBox="0 0 48 48" width="40" height="40"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg></div>
+        <div class="rv-g" aria-hidden="true">${GLOGO(40)}</div>
         <div>
           <p class="rv-title">Avaliações no Google</p>
           <p class="rv-sub">Leia o que os pacientes contam sobre o atendimento e deixe a sua opinião depois da consulta.</p>
@@ -411,10 +413,11 @@
   function reviewsRender(box, d) {
     const nota = Number(d.nota) || 0;
     const head = nota ? `
-      <div class="rv-summary">
+      <div class="rv-summary rv-gstyle">
+        <span class="rv-gbrand">${GLOGO(28)}<b>Google</b><small>Avaliações</small></span>
         <div><span class="rv-score">${nota.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</span>
         <span class="rv-stars" aria-label="Nota ${nota} de 5">${stars(nota)}</span></div>
-        ${d.total ? `<p>${d.total} avaliações no Google</p>` : ''}
+        ${d.total ? `<p>Com base em ${d.total} avaliações</p>` : ''}
       </div>` : '';
     const track = document.createElement('div');
     track.className = 'rv-track';
@@ -423,14 +426,17 @@
       card.className = 'rv-card';
       const txt = document.createElement('blockquote');
       txt.textContent = r.texto.length > 320 ? r.texto.slice(0, 317).trimEnd() + '…' : r.texto;
-      card.innerHTML = `<span class="rv-stars" aria-label="Nota ${r.nota || 5} de 5">${stars(r.nota || 5)}</span>`;
-      card.append(txt);
+      const nomeR = r.nome || 'Paciente';
+      const cor = CORES[[...nomeR].reduce((s, c) => s + c.charCodeAt(0), 0) % CORES.length];
       const cap = document.createElement('figcaption');
-      const img = r.foto ? `<img src="${esc(r.foto)}" alt="" width="36" height="36" loading="lazy" referrerpolicy="no-referrer">` : `<span class="rv-initial">${esc((r.nome || '?')[0])}</span>`;
-      cap.innerHTML = `${img}<span><b></b><small></small></span>`;
-      q('b', cap).textContent = r.nome || 'Paciente';
-      q('small', cap).textContent = r.quando || '';
-      card.append(cap);
+      const img = r.foto ? `<img src="${esc(r.foto)}" alt="" width="40" height="40" loading="lazy" referrerpolicy="no-referrer">` : `<span class="rv-initial" style="background:${cor};color:#fff">${esc(nomeR[0].toUpperCase())}</span>`;
+      cap.innerHTML = `${img}<span><b></b><small>Avaliação no Google</small></span><i class="rv-gmark">${GLOGO(18)}</i>`;
+      q('b', cap).textContent = nomeR;
+      const meta = document.createElement('p');
+      meta.className = 'rv-meta';
+      meta.innerHTML = `<span class="rv-stars" aria-label="Nota ${r.nota || 5} de 5">${stars(r.nota || 5)}</span><small></small>`;
+      q('small', meta).textContent = r.quando || '';
+      card.append(cap, meta, txt);
       track.append(card);
     });
     const actions = document.createElement('div');
