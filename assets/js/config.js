@@ -60,7 +60,25 @@ window.WENAS = {
   ],
 
   /*
-    Avaliações do Google (ao vivo).
+    Avaliações do Google, atualizadas à mão (mensal ou quinzenal). Não precisa de API.
+    1. Abra o perfil no Google Maps e leia as avaliações.
+    2. Copie as melhores para a lista abaixo: nome como aparece no Google (de preferência só o
+       primeiro nome e a inicial), a nota, o texto e há quanto tempo foi publicada.
+    3. Atualize a nota geral, o total e a data. O site mostra as 5 melhores, as de nota maior primeiro.
+    Com a lista preenchida, ela tem prioridade sobre a versão automática abaixo.
+  */
+  avaliacoes: {
+    atualizadoEm: '',      // AAAA-MM-DD, aparece como "atualizadas em ..."
+    nota: 0,               // nota geral do perfil, ex.: 4.9
+    total: 0,              // número de avaliações no perfil
+    mostrar: 5,
+    lista: [
+      // { nome: 'Ana P.', nota: 5, quando: 'há 2 semanas', texto: 'Cheguei com a lombar travada e ...' },
+    ]
+  },
+
+  /*
+    Avaliações do Google (ao vivo, pela API).
     1. Ative a "Maps JavaScript API" e a "Places API (New)" no Google Cloud.
     2. Crie uma chave e restrinja por site (o domínio do site) e por API.
     3. Pegue o Place ID do perfil em https://developers.google.com/maps/documentation/places/web-service/place-id

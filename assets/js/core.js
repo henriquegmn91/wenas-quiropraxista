@@ -407,6 +407,55 @@
         </div>
       </div>`;
   }
+  // Desenha a nota, os cartões e os botões (mesmo visual para a lista manual e para a API).
+  function reviewsRender(box, d) {
+    const nota = Number(d.nota) || 0;
+    const head = nota ? `
+      <div class="rv-summary">
+        <div><span class="rv-score">${nota.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</span>
+        <span class="rv-stars" aria-label="Nota ${nota} de 5">${stars(nota)}</span></div>
+        ${d.total ? `<p>${d.total} avaliações no Google</p>` : ''}
+      </div>` : '';
+    const track = document.createElement('div');
+    track.className = 'rv-track';
+    d.lista.forEach(r => {
+      const card = document.createElement('figure');
+      card.className = 'rv-card';
+      const txt = document.createElement('blockquote');
+      txt.textContent = r.texto.length > 320 ? r.texto.slice(0, 317).trimEnd() + '…' : r.texto;
+      card.innerHTML = `<span class="rv-stars" aria-label="Nota ${r.nota || 5} de 5">${stars(r.nota || 5)}</span>`;
+      card.append(txt);
+      const cap = document.createElement('figcaption');
+      const img = r.foto ? `<img src="${esc(r.foto)}" alt="" width="36" height="36" loading="lazy" referrerpolicy="no-referrer">` : `<span class="rv-initial">${esc((r.nome || '?')[0])}</span>`;
+      cap.innerHTML = `${img}<span><b></b><small></small></span>`;
+      q('b', cap).textContent = r.nome || 'Paciente';
+      q('small', cap).textContent = r.quando || '';
+      card.append(cap);
+      track.append(card);
+    });
+    const actions = document.createElement('div');
+    actions.className = 'rv-actions rv-after';
+    actions.innerHTML = `<a class="btn btn-solid" href="${esc(d.url || links.avaliacoes)}" target="_blank" rel="noopener noreferrer">Ver todas as avaliações <span aria-hidden="true">↗</span></a>
+      <a class="btn btn-line" href="${links.avaliar}" target="_blank" rel="noopener noreferrer">Avaliar no Google</a>`;
+    const note = document.createElement('p');
+    note.className = 'rv-note';
+    note.textContent = d.nota_rodape;
+    box.innerHTML = head;
+    box.append(track, actions, note);
+  }
+  // Ordem: maior nota primeiro; no empate, o texto mais completo.
+  const melhores = (lista, n) => lista.filter(r => r.texto).sort((a, b) => (b.nota || 0) - (a.nota || 0) || b.texto.length - a.texto.length).slice(0, n);
+
+  // Lista atualizada à mão (config.js > avaliacoes): não depende da API do Google.
+  function reviewsManual(box) {
+    const A = C.avaliacoes;
+    const lista = melhores(A.lista.map(r => ({ nota: r.nota, texto: (r.texto || '').trim(), nome: r.nome, quando: r.quando })), A.mostrar || 5);
+    if (!lista.length) return false;
+    const dt = A.atualizadoEm ? new Date(A.atualizadoEm + 'T12:00:00') : null;
+    reviewsRender(box, { nota: A.nota, total: A.total, lista,
+      nota_rodape: 'Avaliações públicas do Google' + (dt && !isNaN(dt) ? `, atualizadas em ${dt.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })}.` : '.') });
+    return true;
+  }
   async function reviewsLive(box) {
     const { placeId, apiKey, maxAvaliacoes = 5 } = C.google;
     /* Carregador oficial do Maps JavaScript API */
@@ -414,46 +463,13 @@
     const { Place } = await google.maps.importLibrary('places');
     const place = new Place({ id: placeId, requestedLanguage: 'pt-BR' });
     await place.fetchFields({ fields: ['displayName', 'rating', 'userRatingCount', 'reviews', 'googleMapsURI'] });
-    // O Google entrega até 5 avaliações (as mais relevantes). Mostramos primeiro as de nota maior e com mais texto.
-    const list = (place.reviews || []).filter(r => r.text)
-      .sort((a, b) => (b.rating || 0) - (a.rating || 0) || b.text.length - a.text.length)
-      .slice(0, maxAvaliacoes);
-    if (!list.length) throw new Error('sem avaliações');
-    const head = `
-      <div class="rv-summary">
-        <div><span class="rv-score">${(place.rating || 0).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</span>
-        <span class="rv-stars" aria-label="Nota ${place.rating} de 5">${stars(place.rating || 0)}</span></div>
-        <p>${place.userRatingCount || 0} avaliações no Google</p>
-      </div>`;
-    const actions = document.createElement('div');
-    actions.className = 'rv-actions rv-after';
-    actions.innerHTML = `<a class="btn btn-solid" href="${place.googleMapsURI || links.avaliacoes}" target="_blank" rel="noopener noreferrer">Ver todas as avaliações <span aria-hidden="true">↗</span></a>
-      <a class="btn btn-line" href="${links.avaliar}" target="_blank" rel="noopener noreferrer">Avaliar no Google</a>`;
-    const track = document.createElement('div');
-    track.className = 'rv-track';
-    list.forEach(r => {
-      const card = document.createElement('figure');
-      card.className = 'rv-card';
-      const a = r.authorAttribution || {};
-      const txt = document.createElement('blockquote');
-      txt.textContent = r.text.length > 320 ? r.text.slice(0, 317).trimEnd() + '…' : r.text;
-      card.innerHTML = `<span class="rv-stars" aria-label="Nota ${r.rating} de 5">${stars(r.rating || 5)}</span>`;
-      card.append(txt);
-      const cap = document.createElement('figcaption');
-      const img = a.photoURI ? `<img src="${a.photoURI}" alt="" width="36" height="36" loading="lazy" referrerpolicy="no-referrer">` : `<span class="rv-initial">${(a.displayName || '?')[0]}</span>`;
-      cap.innerHTML = `${img}<span><b></b><small>${r.relativePublishTimeDescription || ''}</small></span>`;
-      q('b', cap).textContent = a.displayName || 'Paciente';
-      card.append(cap);
-      track.append(card);
-    });
-    box.innerHTML = head;
-    box.append(track, actions);
-    const note = document.createElement('p');
-    note.className = 'rv-note';
-    note.textContent = 'Avaliações públicas carregadas do Google.';
-    box.append(note);
+    // O Google entrega até 5 avaliações (as mais relevantes).
+    const lista = melhores((place.reviews || []).map(r => ({ nota: r.rating, texto: r.text || '', nome: r.authorAttribution?.displayName, foto: r.authorAttribution?.photoURI, quando: r.relativePublishTimeDescription })), maxAvaliacoes);
+    if (!lista.length) throw new Error('sem avaliações');
+    reviewsRender(box, { nota: place.rating, total: place.userRatingCount, url: place.googleMapsURI, lista, nota_rodape: 'Avaliações públicas carregadas do Google.' });
   }
   qa('[data-reviews]').forEach(box => {
+    if (C.avaliacoes?.lista?.length && reviewsManual(box)) return;
     if (C.google?.placeId && C.google?.apiKey) {
       const io = new IntersectionObserver(([en]) => {
         if (!en.isIntersecting) return;
