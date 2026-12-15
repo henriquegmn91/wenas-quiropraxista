@@ -237,6 +237,7 @@
     }
 
     const dias = diasDeAtendimento();
+    const MIN_DIAS = Math.max(1, A.minimoDias ?? 2);
     const tipos = A.tipos?.length ? A.tipos : ['Primeira avaliação'];
     const origens = A.origens || [];
     let n = 0; const step = () => `<i>${++n}</i>`;
@@ -248,11 +249,11 @@
         ${MOTIVOS.length ? `<fieldset class="bk-group"><legend>${step()}O que te traz aqui? <small>marque quantos quiser</small></legend>
           <div class="bk-chips">${MOTIVOS.map(m => `<label class="bk-chip bk-check"><input type="checkbox" name="motivo" value="${esc(m)}"><span>${esc(m)}</span></label>`).join('')}</div>
         </fieldset>` : ''}
-        <fieldset class="bk-group"><legend>${step()}Qual dia fica melhor?</legend>
-          <div class="bk-days">${dias.map((d, i) => `<label class="bk-day"><input type="radio" name="dia" value="${i}"><span><small>${d.hoje ? 'hoje' : d.amanha ? 'amanhã' : limpa(fmtDia.format(d.dt))}</small><b>${d.dt.getUTCDate()}</b><small>${limpa(fmtMes.format(d.dt))}</small></span></label>`).join('')}</div>
+        <fieldset class="bk-group" data-bk-diasgrp><legend>${step()}Quais dias você pode vir? <small>escolha pelo menos ${MIN_DIAS}</small></legend>
+          <div class="bk-days">${dias.map((d, i) => `<label class="bk-day"><input type="checkbox" name="dia" value="${i}"><span><small>${d.hoje ? 'hoje' : d.amanha ? 'amanhã' : limpa(fmtDia.format(d.dt))}</small><b>${d.dt.getUTCDate()}</b><small>${limpa(fmtMes.format(d.dt))}</small></span></label>`).join('')}</div>
         </fieldset>
-        <fieldset class="bk-group" disabled><legend>${step()}Em qual período?</legend>
-          <div class="bk-chips" data-bk-faixas><p class="bk-hint">Escolha um dia para ver os períodos.</p></div>
+        <fieldset class="bk-group" data-bk-pergrp><legend>${step()}Em qual período, em cada dia? <small>pode marcar os dois</small></legend>
+          <div class="bk-periods" data-bk-faixas><p class="bk-hint">Escolha os dias para ver os períodos.</p></div>
         </fieldset>
         <div class="bk-row">
           <label class="bk-field"><span>Seu nome</span><input name="nome" autocomplete="name" maxlength="60" required aria-required="true" placeholder="Como você gosta de ser chamado?"></label>
@@ -260,20 +261,30 @@
         </div>
         <p class="bk-extra" data-bk-extra hidden></p>
         <div class="bk-foot">
-          <p class="bk-summary" role="status" aria-live="polite">Escolha o dia e o período.</p>
+          <p class="bk-summary" role="status" aria-live="polite">Escolha pelo menos ${MIN_DIAS} dias e os períodos.</p>
           <button class="btn btn-solid" type="submit">${icon('i-wa')}Enviar meu pedido</button>
         </div>
-        <p class="fine bk-fine">Seu pedido abre no WhatsApp do consultório, que confirma o horário exato com você. Os detalhes sobre a sua saúde ficam para a avaliação, com calma.</p>
+        <p class="fine bk-fine">Seu pedido abre no WhatsApp do consultório. A secretária vê a agenda e confirma com você o dia e o horário exatos. Os detalhes sobre a sua saúde ficam para a avaliação, com calma.</p>
       </form>`;
     const form = q('form', box), fx = q('[data-bk-faixas]', box), sum = q('.bk-summary', box), ex = q('[data-bk-extra]', box);
+    const nomeFaixa = (a, b) => a < 12 ? (b > 13 ? 'Manhã e início da tarde' : 'Manhã') : a < 18 ? 'Tarde' : 'Noite';
     const sel = () => {
-      const f = new FormData(form), d = dias[f.get('dia')];
-      return { tipo: f.get('tipo'), motivos: f.getAll('motivo'), d, faixa: f.get('faixa'), nome: (f.get('nome') || '').trim(), origem: f.get('origem') || '' };
+      const f = new FormData(form);
+      const escolhas = f.getAll('dia').map(Number).sort((a, b) => a - b).map(i => ({ i, d: dias[i], faixas: f.getAll('faixa-' + i) }));
+      return { tipo: f.get('tipo'), motivos: f.getAll('motivo'), escolhas, nome: (f.get('nome') || '').trim(), origem: f.get('origem') || '' };
     };
+    const completos = s => s.escolhas.filter(c => c.faixas.length);
     const resumo = () => {
-      const s = sel();
+      const s = sel(), ok = completos(s).length;
       sum.classList.remove('is-warn');
-      sum.textContent = s.d && s.faixa ? `${s.tipo} · ${fmtLongo.format(s.d.dt)} · ${s.faixa}` : s.d ? 'Agora escolha o período.' : 'Escolha o dia e o período.';
+      sum.textContent = s.escolhas.length < MIN_DIAS ? `Escolha pelo menos ${MIN_DIAS} dias (${s.escolhas.length} de ${MIN_DIAS}).`
+        : ok < s.escolhas.length ? 'Agora marque o período de cada dia.'
+        : `${s.tipo} · ${ok} dias escolhidos. Tudo pronto para enviar.`;
+    };
+    const desenhaPeriodos = () => {
+      const s = sel();
+      if (!s.escolhas.length) { fx.innerHTML = '<p class="bk-hint">Escolha os dias para ver os períodos.</p>'; return; }
+      fx.innerHTML = s.escolhas.map(({ i, d, faixas }) => `<div class="bk-period-row" data-dia="${i}"><b>${fmtLongo.format(d.dt)}</b><div class="bk-chips">${d.faixas.map(([a, b]) => { const v = `${nomeFaixa(a, b)} (${hh(a)} às ${hh(b)})`; return `<label class="bk-chip bk-check"><input type="checkbox" name="faixa-${i}" value="${esc(v)}"${faixas.includes(v) || d.faixas.length === 1 ? ' checked' : ''}><span>${nomeFaixa(a, b)} · ${hh(a)} às ${hh(b)}</span></label>`; }).join('')}</div></div>`).join('');
     };
     const sincroniza = () => {
       const marcados = new Set(sel().motivos);
@@ -282,14 +293,11 @@
       if (st) st.textContent = marcados.size ? `${marcados.size === 1 ? 'Uma situação marcada' : marcados.size + ' situações marcadas'}. Elas já estão no seu pedido de horário.` : 'Se você se viu em alguma frase, a avaliação é o primeiro passo.';
     };
     form.addEventListener('change', e => {
-      if (e.target.name === 'dia') {
-        const d = dias[e.target.value];
-        fx.closest('fieldset').disabled = false;
-        fx.innerHTML = d.faixas.map(([a, b], i) => `<label class="bk-chip"><input type="radio" name="faixa" value="${hh(a)} às ${hh(b)}"${d.faixas.length === 1 && !i ? ' checked' : ''}><span>${a < 12 ? (b > 13 ? 'Manhã e início da tarde' : 'Manhã') : a < 18 ? 'Tarde' : 'Noite'} · ${hh(a)} às ${hh(b)}</span></label>`).join('');
-      }
+      if (e.target.name === 'dia') desenhaPeriodos();
+      if (e.target.name === 'dia' && sel().escolhas.length >= MIN_DIAS) q('[data-bk-diasgrp]', form).classList.remove('is-warn');
+      if (e.target.name.startsWith('faixa-')) { e.target.closest('.bk-period-row')?.classList.remove('is-warn'); if (completos(sel()).length === sel().escolhas.length) q('[data-bk-pergrp]', form).classList.remove('is-warn'); }
       if (e.target.name === 'motivo') sincroniza();
       if (e.target.name === 'origem') e.target.closest('.bk-field').classList.remove('is-warn');
-      if (e.target.name === 'dia' || e.target.name === 'faixa') e.target.closest('fieldset')?.classList.remove('is-warn');
       resumo();
     });
     // Frases "Para quem é", links dos tratamentos e o Atlas preenchem o pedido.
@@ -312,7 +320,10 @@
     form.addEventListener('submit', e => {
       e.preventDefault();
       const s = sel();
-      if (!s.d || !s.faixa) { sum.textContent = !s.d ? 'Escolha um dia para continuar.' : 'Escolha o período para continuar.'; sum.classList.add('is-warn'); (s.d ? fx : q('.bk-days', form)).closest('fieldset').classList.add('is-warn'); (s.d ? fx : q('.bk-days', form)).scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+      const aviso = (txt, alvo) => { sum.textContent = txt; sum.classList.add('is-warn'); alvo.classList.add('is-warn'); alvo.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+      if (s.escolhas.length < MIN_DIAS) { aviso(`Escolha pelo menos ${MIN_DIAS} dias em que você pode vir.`, q('[data-bk-diasgrp]', form)); return; }
+      const semPeriodo = s.escolhas.filter(c => !c.faixas.length);
+      if (semPeriodo.length) { semPeriodo.forEach(c => q(`.bk-period-row[data-dia="${c.i}"]`, fx)?.classList.add('is-warn')); aviso('Marque o período de cada dia escolhido.', q('[data-bk-pergrp]', form)); return; }
       const nmI = q('input[name="nome"]', form);
       if (nmI && s.nome.length < 2) { sum.textContent = 'Escreva o seu nome para continuar.'; sum.classList.add('is-warn'); nmI.closest('.bk-field').classList.add('is-warn'); nmI.scrollIntoView({ block: 'center', behavior: 'smooth' }); nmI.focus({ preventScroll: true }); return; }
       const og = q('select[name="origem"]', form);
@@ -320,8 +331,8 @@
       const msg = [
         `Olá, Wenas! Vim pelo site e quero agendar: ${s.tipo}.`,
         s.motivos.length ? `O que me traz: ${s.motivos.join(', ')}.` : '',
-        `Dia de preferência: ${fmtLongo.format(s.d.dt)}`,
-        `Período: ${s.faixa}`,
+        'Dias e períodos em que posso ir:',
+        ...s.escolhas.map(c => `• ${fmtLongo.format(c.d.dt)}: ${c.faixas.join(' ou ').toLowerCase()}`),
         s.nome ? `Nome: ${s.nome}` : '',
         s.origem ? `Conheci por: ${s.origem}` : '',
         extra() ? '\n' + extra() : ''
@@ -329,7 +340,7 @@
       const href = waHref(msg);
       if (!/[?&]text=/.test(href)) {
         const ok = copiar(msg);
-        sum.textContent = ok ? 'Pedido copiado. No WhatsApp, é só colar e enviar.' : 'Abrindo o WhatsApp. Conte o dia e o período escolhidos.';
+        sum.textContent = ok ? 'Pedido copiado. No WhatsApp, é só colar e enviar.' : 'Abrindo o WhatsApp. Conte os dias e períodos escolhidos.';
       } else sum.textContent = 'Abrindo o WhatsApp com o seu pedido…';
       window.open(href, '_blank', 'noopener');
     });

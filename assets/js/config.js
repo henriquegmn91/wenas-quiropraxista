@@ -107,6 +107,7 @@ window.WENAS = {
     - Com o agendamento de horários do Google Agenda: cole o link da página de agendamento.
   */
   agendamento: {
+    minimoDias: 2,        // quantos dias o paciente precisa oferecer (cada um com manhã e/ou tarde)
     url: '',
     origem: '',            // 'ZenFisio' ou 'Google Agenda' (aparece no texto)
     tipos: ['Primeira avaliação', 'Retorno', 'Pilates'],
