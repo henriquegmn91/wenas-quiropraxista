@@ -84,6 +84,10 @@ window.WENAS = {
     url: '',
     origem: '',            // 'ZenFisio' ou 'Google Agenda' (aparece no texto)
     tipos: ['Primeira avaliação', 'Retorno', 'Pilates'],
+    // "O que te traz aqui?" (qualifica o contato). Os mesmos nomes ligam as frases da seção "Para quem é".
+    motivos: ['Pescoço e ombros', 'Meio das costas', 'Lombar', 'Hérnia de disco', 'Movimento e treino', 'Avaliação geral'],
+    // "Como conheceu o Wenas?" (mostra quais canais trazem pacientes).
+    origens: ['Instagram', 'Google', 'Indicação de amigo ou familiar', 'TikTok', 'Passei em frente', 'Outro'],
     diasExibidos: 12,      // quantos dias de atendimento aparecem para escolha
     antecedenciaHoras: 2,  // não oferece hoje se faltar menos que isso para fechar
     // Dias sem atendimento (feriados, recesso), no formato AAAA-MM-DD. Confirmar com o cliente.

@@ -210,6 +210,9 @@
   const fmtLongo = new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC', weekday: 'long', day: '2-digit', month: '2-digit' });
   const limpa = s => s.replace('.', '');
 
+  const MOTIVOS = C.agendamento?.motivos || [];
+  const extra = () => (typeof window.WENAS_BOOKING_EXTRA === 'function' ? window.WENAS_BOOKING_EXTRA() : '') || '';
+
   qa('[data-booking]').forEach(box => {
     const A = C.agendamento || {};
     const icon = id => `<svg class="ico" aria-hidden="true"><use href="../assets/img/icons.svg#${id}"/></svg>`;
@@ -218,9 +221,9 @@
       box.classList.add('bk-has-embed');
       box.innerHTML = `
         <div class="bk-embed">
-          <div class="bk-embed-head"><span class="bk-live" aria-hidden="true"></span><div><b>Horários disponíveis</b><small>Agenda online${A.origem ? ' · ' + esc(A.origem) : ''}. A equipe confirma o seu pedido.</small></div></div>
+          <div class="bk-embed-head"><span class="bk-live" aria-hidden="true"></span><div><b>Horários disponíveis</b><small>Agenda online${A.origem ? ' · ' + esc(A.origem) : ''}. O consultório confirma o seu pedido.</small></div></div>
           <div class="bk-frame"><button type="button" class="btn btn-solid" data-bk-load>${icon('i-clock')}Ver horários disponíveis</button></div>
-          <p class="bk-alt"><a class="textlink" href="${esc(A.url)}" target="_blank" rel="noopener">Abrir a agenda em outra aba ↗</a><a class="textlink" data-bk-wa>Prefiro pelo WhatsApp</a></p>
+          <p class="bk-alt"><a class="textlink" href="${esc(A.url)}" target="_blank" rel="noopener">Abrir a agenda em outra aba ↗</a><a class="textlink" data-bk-wa>Prefiro falar pelo WhatsApp</a></p>
         </div>`;
       q('[data-bk-load]', box).addEventListener('click', e => {
         const f = document.createElement('iframe');
@@ -228,39 +231,54 @@
         f.setAttribute('allow', 'clipboard-write');
         e.currentTarget.replaceWith(f);
       });
-      const wa = q('[data-bk-wa]', box); wa.href = waHref('Olá, Wenas! Vim pelo site e gostaria de agendar uma avaliação.'); wa.target = '_blank'; wa.rel = 'noopener';
+      const wa = q('[data-bk-wa]', box); wa.href = waHref('Olá, Wenas! Vim pelo site e quero agendar uma avaliação.'); wa.target = '_blank'; wa.rel = 'noopener';
       return;
     }
 
     const dias = diasDeAtendimento();
     const tipos = A.tipos?.length ? A.tipos : ['Primeira avaliação'];
+    const origens = A.origens || [];
+    let n = 0; const step = () => `<i>${++n}</i>`;
     box.innerHTML = `
       <form class="bk" novalidate>
-        <fieldset class="bk-group"><legend><i>1</i>Tipo de visita</legend>
+        <fieldset class="bk-group"><legend>${step()}Que tipo de visita?</legend>
           <div class="bk-chips">${tipos.map((t, i) => `<label class="bk-chip"><input type="radio" name="tipo" value="${esc(t)}"${i ? '' : ' checked'}><span>${esc(t)}</span></label>`).join('')}</div>
         </fieldset>
-        <fieldset class="bk-group"><legend><i>2</i>Dia de preferência</legend>
+        ${MOTIVOS.length ? `<fieldset class="bk-group"><legend>${step()}O que te traz aqui? <small>marque quantos quiser</small></legend>
+          <div class="bk-chips">${MOTIVOS.map(m => `<label class="bk-chip bk-check"><input type="checkbox" name="motivo" value="${esc(m)}"><span>${esc(m)}</span></label>`).join('')}</div>
+        </fieldset>` : ''}
+        <fieldset class="bk-group"><legend>${step()}Qual dia fica melhor?</legend>
           <div class="bk-days">${dias.map((d, i) => `<label class="bk-day"><input type="radio" name="dia" value="${i}"><span><small>${d.hoje ? 'hoje' : d.amanha ? 'amanhã' : limpa(fmtDia.format(d.dt))}</small><b>${d.dt.getUTCDate()}</b><small>${limpa(fmtMes.format(d.dt))}</small></span></label>`).join('')}</div>
         </fieldset>
-        <fieldset class="bk-group" disabled><legend><i>3</i>Faixa de horário</legend>
-          <div class="bk-chips" data-bk-faixas><p class="bk-hint">Escolha um dia para ver as faixas.</p></div>
+        <fieldset class="bk-group" disabled><legend>${step()}Em qual período?</legend>
+          <div class="bk-chips" data-bk-faixas><p class="bk-hint">Escolha um dia para ver os períodos.</p></div>
         </fieldset>
-        <label class="bk-field"><span>Seu nome <small>(opcional)</small></span><input name="nome" autocomplete="name" maxlength="60" placeholder="Como podemos te chamar?"></label>
-        <div class="bk-foot">
-          <p class="bk-summary" role="status" aria-live="polite">Escolha o dia e a faixa de horário.</p>
-          <button class="btn btn-solid" type="submit">${icon('i-wa')}Solicitar horário</button>
+        <div class="bk-row">
+          <label class="bk-field"><span>Seu nome <small>(opcional)</small></span><input name="nome" autocomplete="name" maxlength="60" placeholder="Como você gosta de ser chamado?"></label>
+          ${origens.length ? `<label class="bk-field"><span>Como conheceu o Wenas? <small>(opcional)</small></span><select name="origem"><option value="">Escolher</option>${origens.map(o => `<option>${esc(o)}</option>`).join('')}</select></label>` : ''}
         </div>
-        <p class="fine bk-fine">O horário exato é confirmado pela equipe no WhatsApp. Não precisa contar detalhes de saúde por aqui: isso fica para a avaliação.</p>
+        <p class="bk-extra" data-bk-extra hidden></p>
+        <div class="bk-foot">
+          <p class="bk-summary" role="status" aria-live="polite">Escolha o dia e o período.</p>
+          <button class="btn btn-solid" type="submit">${icon('i-wa')}Enviar meu pedido</button>
+        </div>
+        <p class="fine bk-fine">Seu pedido abre no WhatsApp do consultório, que confirma o horário exato com você. Os detalhes sobre a sua saúde ficam para a avaliação, com calma.</p>
       </form>`;
-    const form = q('form', box), fx = q('[data-bk-faixas]', box), sum = q('.bk-summary', box);
+    const form = q('form', box), fx = q('[data-bk-faixas]', box), sum = q('.bk-summary', box), ex = q('[data-bk-extra]', box);
     const sel = () => {
       const f = new FormData(form), d = dias[f.get('dia')];
-      return { tipo: f.get('tipo'), d, faixa: f.get('faixa'), nome: (f.get('nome') || '').trim() };
+      return { tipo: f.get('tipo'), motivos: f.getAll('motivo'), d, faixa: f.get('faixa'), nome: (f.get('nome') || '').trim(), origem: f.get('origem') || '' };
     };
     const resumo = () => {
       const s = sel();
       sum.classList.remove('is-warn');
-      sum.textContent = s.d && s.faixa ? `${s.tipo} · ${fmtLongo.format(s.d.dt)} · ${s.faixa}` : s.d ? 'Agora escolha a faixa de horário.' : 'Escolha o dia e a faixa de horário.';
+      sum.textContent = s.d && s.faixa ? `${s.tipo} · ${fmtLongo.format(s.d.dt)} · ${s.faixa}` : s.d ? 'Agora escolha o período.' : 'Escolha o dia e o período.';
+    };
+    const sincroniza = () => {
+      const marcados = new Set(sel().motivos);
+      qa('.fit-item[data-bk-motivo]').forEach(b => b.setAttribute('aria-pressed', String(marcados.has(b.dataset.bkMotivo))));
+      const st = q('[data-fit-status]');
+      if (st) st.textContent = marcados.size ? `${marcados.size === 1 ? 'Uma situação marcada' : marcados.size + ' situações marcadas'}. Elas já estão no seu pedido de horário.` : 'Se você se viu em alguma frase, a avaliação é o primeiro passo.';
     };
     form.addEventListener('change', e => {
       if (e.target.name === 'dia') {
@@ -268,20 +286,44 @@
         fx.closest('fieldset').disabled = false;
         fx.innerHTML = d.faixas.map(([a, b], i) => `<label class="bk-chip"><input type="radio" name="faixa" value="${hh(a)} às ${hh(b)}"${d.faixas.length === 1 && !i ? ' checked' : ''}><span>${a < 12 ? (b > 13 ? 'Manhã e início da tarde' : 'Manhã') : a < 18 ? 'Tarde' : 'Noite'} · ${hh(a)} às ${hh(b)}</span></label>`).join('');
       }
+      if (e.target.name === 'motivo') sincroniza();
       resumo();
+    });
+    // Frases "Para quem é", links dos tratamentos e o Atlas preenchem o pedido.
+    const marca = (nome, valor, on = true) => { const i = qa(`input[name="${nome}"]`, form).find(x => x.value === valor); if (i) { i.checked = on; i.dispatchEvent(new Event('change', { bubbles: true })); } };
+    document.addEventListener('click', e => {
+      const fit = e.target.closest('.fit-item[data-bk-motivo]');
+      if (fit) { marca('motivo', fit.dataset.bkMotivo, fit.getAttribute('aria-pressed') !== 'true'); return; }
+      const lk = e.target.closest('a[data-bk-tipo], a[data-bk-motivo]');
+      if (lk) { if (lk.dataset.bkTipo) marca('tipo', lk.dataset.bkTipo); if (lk.dataset.bkMotivo) marca('motivo', lk.dataset.bkMotivo); }
+    });
+    document.addEventListener('wenas:extra', e => {
+      (e.detail?.motivos || []).forEach(m => marca('motivo', m));
+      const t = extra();
+      ex.hidden = !t;
+      if (t) { const k = (t.match(/^•/gm) || []).length; ex.textContent = `Inclui ${k} pergunta${k > 1 ? 's' : ''} que você separou para a avaliação.`; }
     });
     form.addEventListener('submit', e => {
       e.preventDefault();
       const s = sel();
-      if (!s.d || !s.faixa) { sum.textContent = !s.d ? 'Escolha um dia para continuar.' : 'Escolha a faixa de horário para continuar.'; sum.classList.add('is-warn'); return; }
-      const msg = [`Olá, Wenas! Vim pelo site e gostaria de agendar: ${s.tipo}.`, `Dia de preferência: ${fmtLongo.format(s.d.dt)}`, `Faixa de horário: ${s.faixa}`, s.nome ? `Nome: ${s.nome}` : ''].filter(Boolean).join('\n');
+      if (!s.d || !s.faixa) { sum.textContent = !s.d ? 'Escolha um dia para continuar.' : 'Escolha o período para continuar.'; sum.classList.add('is-warn'); (s.d ? fx : q('.bk-days', form)).scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+      const msg = [
+        `Olá, Wenas! Vim pelo site e quero agendar: ${s.tipo}.`,
+        s.motivos.length ? `O que me traz: ${s.motivos.join(', ')}.` : '',
+        `Dia de preferência: ${fmtLongo.format(s.d.dt)}`,
+        `Período: ${s.faixa}`,
+        s.nome ? `Nome: ${s.nome}` : '',
+        s.origem ? `Conheci por: ${s.origem}` : '',
+        extra() ? '\n' + extra() : ''
+      ].filter(Boolean).join('\n');
       const href = waHref(msg);
       if (!/[?&]text=/.test(href)) {
         const ok = copiar(msg);
-        sum.textContent = ok ? 'Pedido copiado. No WhatsApp, é só colar e enviar.' : 'Abrindo o WhatsApp. Conte o dia e a faixa escolhidos.';
+        sum.textContent = ok ? 'Pedido copiado. No WhatsApp, é só colar e enviar.' : 'Abrindo o WhatsApp. Conte o dia e o período escolhidos.';
       } else sum.textContent = 'Abrindo o WhatsApp com o seu pedido…';
       window.open(href, '_blank', 'noopener');
     });
+    sincroniza();
   });
 
   /* ---------- Mapa sob demanda (privacidade e velocidade) ---------- */

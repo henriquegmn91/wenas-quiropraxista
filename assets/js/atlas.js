@@ -6,14 +6,14 @@
   const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
 
   const regions = [
-    { nome: 'Cervical', x: 50, y: 15, copy: 'Na região do pescoço. Que movimentos fazem parte do seu dia, como olhar para o lado ao dirigir ou passar horas no celular?', tags: ['Pescoço', 'Ombros', 'Postura no celular', 'Tensão ao fim do dia'] },
-    { nome: 'Torácica', x: 52, y: 42, copy: 'Na parte das costas junto às costelas. Como é passar o dia sentado, em pé ou em movimento?', tags: ['Entre as escápulas', 'Respiração', 'Trabalho sentado', 'Rotação do tronco'] },
-    { nome: 'Lombar', x: 50, y: 70, copy: 'Na parte baixa das costas. O que você percebe ao sentar, levantar, carregar peso ou caminhar?', tags: ['Sentar e levantar', 'Hérnia de disco', 'Carregar peso', 'Caminhada'] }
+    { nome: 'Cervical', motivo: 'Pescoço e ombros', x: 50, y: 15, copy: 'O pescoço sustenta a cabeça o dia inteiro. Horas no celular ou no computador, um travesseiro ruim e a tensão do dia costumam pesar aqui.', tags: ['Pescoço duro ao acordar', 'Ombros tensos', 'Horas no celular', 'Dificuldade para virar a cabeça'] },
+    { nome: 'Torácica', motivo: 'Meio das costas', x: 52, y: 42, copy: 'O meio das costas, junto às costelas. Quem passa o dia sentado ou carrega a tensão do trabalho nos ombros costuma sentir por aqui.', tags: ['Peso entre as escápulas', 'Trabalho sentado', 'Tensão no fim do dia', 'Girar o tronco'] },
+    { nome: 'Lombar', motivo: 'Lombar', x: 50, y: 70, copy: 'A base das costas trabalha cada vez que você senta, levanta, carrega peso ou treina. É uma das queixas mais comuns no consultório.', tags: ['Ao levantar da cadeira', 'Hérnia de disco', 'Carregar peso', 'Treino e corrida'] }
   ];
   const prompts = [
-    ['Como a mobilidade do meu pescoço será avaliada?', 'Que movimentos da minha rotina vale descrever?', 'Posso trazer exames anteriores da cervical?', 'O que posso observar entre uma sessão e outra?'],
-    ['Como será avaliada a região entre as escápulas?', 'Como explicar o que sinto ao trabalhar sentado?', 'A respiração entra na avaliação?', 'O que vamos acompanhar nas próximas visitas?'],
-    ['Como será avaliada a parte baixa das costas?', 'Posso trazer meu laudo de hérnia de disco?', 'Como conversar sobre a volta às minhas atividades?', 'Pilates pode fazer parte do meu acompanhamento?']
+    ['O que pode estar deixando o meu pescoço travado?', 'A minha postura no celular e no computador influencia?', 'Vale levar exames antigos da cervical?', 'O que posso fazer em casa entre as sessões?'],
+    ['Por que sinto peso entre as escápulas no fim do dia?', 'Passar o dia sentado influencia nas minhas costas?', 'A respiração tem relação com essa região?', 'Como vamos acompanhar a evolução?'],
+    ['O que pode estar causando a dor na minha lombar?', 'Posso levar o meu laudo de hérnia de disco?', 'Quando posso voltar a treinar ou a carregar peso?', 'O Pilates pode entrar no meu plano?']
   ];
 
   /* ---------- Atlas ---------- */
@@ -68,15 +68,19 @@
   let tab = 0;
 
   function total() { return sel.reduce((s, x) => s + x.size, 0); }
-  function message() {
-    const parts = sel.flatMap((set, i) => set.size ? [regions[i].nome + ':\n' + [...set].sort().map(j => '• ' + prompts[i][j]).join('\n')] : []);
-    return 'Olá, Wenas! Vim pelo site e gostaria de agendar uma avaliação. Minhas perguntas:\n\n' + parts.join('\n\n');
+  function lista() {
+    return sel.flatMap((set, i) => set.size ? [regions[i].nome + ':\n' + [...set].sort().map(j => '• ' + prompts[i][j]).join('\n')] : []).join('\n\n');
   }
+  function message() { return 'Perguntas para a minha avaliação:\n\n' + lista(); }
+  let levado = false;
+  // O pedido de horário (core.js) inclui as perguntas depois que a pessoa leva a lista.
+  window.WENAS_BOOKING_EXTRA = () => (levado && total() ? message() : '');
   function refresh() {
     const t = total();
     copyBtn.disabled = sendBtn.disabled = t === 0;
     copyBtn.textContent = 'Copiar perguntas' + (t ? ` (${t})` : '');
     status.textContent = t ? `${t} pergunta${t > 1 ? 's' : ''} marcada${t > 1 ? 's' : ''}.` : 'Marque pelo menos uma pergunta.';
+    if (levado) document.dispatchEvent(new CustomEvent('wenas:extra', { detail: { motivos: [] } }));
     tabs.forEach((b, i) => {
       const n = sel[i].size;
       b.innerHTML = regions[i].nome + (n ? `<b>${n}</b>` : '');
@@ -107,13 +111,12 @@
   copyBtn.addEventListener('click', async () => {
     status.textContent = (await copy(message())) ? 'Perguntas copiadas. Cole no WhatsApp ou nas notas do celular.' : 'Texto selecionado. Use a opção Copiar do seu aparelho.';
   });
-  sendBtn.addEventListener('click', async () => {
-    const msg = message();
-    const href = window.WENAS_WA ? window.WENAS_WA(msg) : '';
-    const hasText = /[?&]text=/.test(href || '');
-    if (!hasText) await copy(msg); // link de mensagem não aceita texto pronto: copia antes de abrir
-    status.textContent = hasText ? 'Abrindo o WhatsApp…' : 'Perguntas copiadas. No WhatsApp, é só colar na conversa.';
-    if (href) window.open(href, '_blank', 'noopener');
+  sendBtn.addEventListener('click', () => {
+    levado = true;
+    const motivos = sel.flatMap((set, i) => set.size ? [regions[i].motivo] : []);
+    document.dispatchEvent(new CustomEvent('wenas:extra', { detail: { motivos } }));
+    status.textContent = 'Perguntas incluídas no seu pedido. Agora escolha o dia e o período.';
+    q('#agendar')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   });
   render();
 

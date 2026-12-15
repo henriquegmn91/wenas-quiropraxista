@@ -259,3 +259,31 @@ dialog::backdrop{background:rgba(20,18,15,.6);backdrop-filter:blur(6px)}
 .bk-alt{display:flex;flex-wrap:wrap;gap:10px 24px;margin:0}
 @media (max-width:980px){.bk-section{grid-template-columns:1fr}.bk-section .section-head{position:static}}
 @media (max-width:560px){.bk-foot .btn{width:100%;justify-content:center}.bk-days{grid-auto-columns:68px}}
+
+/* ---------- Pedido de horário: campos extras ---------- */
+.bk-group legend small{font-weight:500;letter-spacing:.02em;text-transform:none;opacity:.8}
+.bk-check span::before{content:"";width:14px;height:14px;margin-right:9px;border-radius:4px;border:1.5px solid currentColor;opacity:.55;flex:none;transition:all .2s}
+.bk-check input:checked+span::before{opacity:1;background:currentColor;box-shadow:inset 0 0 0 2px var(--accent)}
+.bk-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.bk-field select{font:inherit;font-size:16px;font-weight:400;padding:13px 16px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--fg);appearance:auto}
+.bk-field select option{color:#222}
+.bk-extra{margin:0;padding:12px 16px;border-radius:12px;background:color-mix(in srgb,var(--accent) 10%,transparent);font-size:14px;font-weight:600}
+@media (max-width:640px){.bk-row{grid-template-columns:1fr}}
+
+/* ---------- Para quem é (frases que entram no pedido) ---------- */
+.fit .section-head{max-width:760px}
+.fit-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:clamp(28px,4vw,48px)}
+.fit-item{display:grid;grid-template-columns:28px 1fr;gap:14px;align-items:start;text-align:left;padding:22px 22px 24px;border-radius:20px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:500 clamp(19px,1.6vw,23px)/1.3 var(--serif);cursor:pointer;transition:border-color .3s,transform .4s var(--ease),box-shadow .4s,background .3s}
+.fit-item i{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;margin-top:2px;transition:all .3s var(--ease)}
+.fit-item i::after{content:"";width:9px;height:5px;border:2px solid var(--accent-ink);border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px) scale(0);transition:transform .3s var(--ease)}
+.fit-item:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 22px 40px -30px rgba(0,0,0,.5)}
+.fit-item[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+.fit-item[aria-pressed="true"] i{background:var(--accent);border-color:var(--accent)}
+.fit-item[aria-pressed="true"] i::after{transform:rotate(-45deg) translate(1px,-1px) scale(1)}
+.fit-item:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.fit-foot{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between;margin-top:28px;padding-top:24px;border-top:1px solid var(--line)}
+.fit-foot p{margin:0;font-size:16px;font-weight:600;max-width:52ch}
+@media (max-width:980px){.fit-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){.fit-grid{grid-template-columns:1fr}.fit-foot .btn{width:100%;justify-content:center}}
+
+.faq-more{margin:20px 0 0;font-size:15px;color:var(--muted)}
