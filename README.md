@@ -42,7 +42,7 @@ O mesmo link de agenda vai no Perfil da Empresa no Google (link de agendamento) 
 ## Domínio próprio (ex.: wenasquiropraxista.com.br)
 
 1. Registre o domínio no Registro.br.
-2. No DNS, crie os registros `A` do apex para `185.199.108.153`, `185.199.109.153`, `185.199.110.153` e `185.199.111.153`, e um `CNAME` de `www` para `rhenrique9126.github.io`.
+2. No DNS, crie os registros `A` do apex para `185.199.108.153`, `185.199.109.153`, `185.199.110.153` e `185.199.111.153`, e um `CNAME` de `www` para `henriquegmn91.github.io`.
 3. Em *Settings › Pages* do repositório, informe o domínio e ative **Enforce HTTPS**.
 4. Escolha a proposta final, mova-a para a raiz (ou ajuste os links) e, no lançamento:
    - remova `<meta name="robots" content="noindex, nofollow">` das páginas;
